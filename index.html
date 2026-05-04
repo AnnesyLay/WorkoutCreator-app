@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>WorkoutCreator</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%232563eb' rx='20'/><g fill='white'><circle cx='20' cy='50' r='10'/><circle cx='80' cy='50' r='10'/><rect x='32' y='45' width='36' height='10' rx='5'/><rect x='28' y='38' width='8' height='24' rx='2'/><rect x='64' y='38' width='8' height='24' rx='2'/></g></svg>">
 <script>
   // Apply saved theme as early as possible to avoid a flash of the wrong theme.
   // If the user hasn't picked one, follow the device's color scheme preference
@@ -219,42 +220,76 @@
     padding: var(--space-5);
     border: 1px solid var(--border);
     display: flex;
-    gap: var(--space-4);
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    gap: var(--space-3);
+    align-items: stretch;
     margin-bottom: var(--space-6);
   }
 
-  .search-wrap {
-    flex: 1;
-    min-width: 240px;
-    position: relative;
+  /* Action buttons sit on a row below the search, stacked vertically and
+     sharing the toolbar's full width for a tidy column. */
+  .toolbar-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: stretch;
   }
 
+  .toolbar-actions .btn { justify-content: center; }
+
+  /* Search collapses to a single icon button by default — tap it to expand
+     into the full input. Reclaims the toolbar space when not actively used. */
+  .search-wrap {
+    width: 44px;
+    height: 44px;
+    align-self: flex-start;
+    position: relative;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: width 0.2s ease, border-color 0.2s, background 0.2s;
+    overflow: hidden;
+  }
+
+  .search-wrap:hover { border-color: var(--blue-bright); }
+
   .search-wrap svg {
-    position: absolute;
-    left: 1rem;
-    top: 50%;
-    transform: translateY(-50%);
     width: 18px;
     height: 18px;
     color: var(--text-mute);
+    pointer-events: none;
+    flex-shrink: 0;
   }
 
   .search-wrap input {
+    display: none;
     width: 100%;
-    padding: 0.75rem 1rem 0.75rem 2.75rem;
-    border: 2px solid var(--border);
-    border-radius: 10px;
+    padding: 0 1rem 0 0.6rem;
+    border: none;
+    background: transparent;
     font-family: inherit;
     font-size: 0.95rem;
-    transition: all 0.2s;
-    background: var(--bg);
+    color: var(--text);
   }
 
-  .search-wrap input:focus {
-    outline: none;
+  .search-wrap input:focus { outline: none; }
+
+  /* Active — expanded across the toolbar row as a normal text input. */
+  .search-wrap.is-active {
+    width: 100%;
+    align-self: stretch;
+    cursor: text;
+    justify-content: flex-start;
+    padding-left: 0.85rem;
+  }
+
+  .search-wrap.is-active input { display: block; }
+
+  .search-wrap.is-active:focus-within {
     border-color: var(--blue-bright);
     background: var(--surface);
   }
@@ -1029,6 +1064,283 @@
     font-style: italic;
   }
 
+  .progress-detail-actions {
+    margin-top: 0.75rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .progress-clear-today {
+    text-align: center;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ===== STREAK CARD (Duolingo-style) ===== */
+  .streak-card {
+    background: linear-gradient(135deg, #f97316, #dc2626);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    color: white;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 8px 24px rgba(220, 38, 38, 0.25);
+  }
+
+  .streak-card-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .streak-flame {
+    font-size: 2.6rem;
+    line-height: 1;
+  }
+
+  .streak-card-main {
+    flex: 1;
+    line-height: 1.1;
+  }
+
+  .streak-card-num {
+    font-size: 2.4rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+
+  .streak-card-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    opacity: 0.9;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 0.15rem;
+  }
+
+  .streak-card-best {
+    font-size: 0.78rem;
+    opacity: 0.85;
+    margin-top: 0.4rem;
+  }
+
+  .streak-freezes {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .streak-freeze-slot {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    transition: all 0.2s;
+  }
+
+  .streak-freeze-slot.filled {
+    background: rgba(255, 255, 255, 0.95);
+    color: #2563eb;
+  }
+
+  .streak-freeze-slot.is-pr {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #78350f;
+  }
+
+  .streak-card-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.85rem;
+    flex-wrap: wrap;
+  }
+
+  .streak-action-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    border-radius: 999px;
+    padding: 0.4rem 0.85rem;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .streak-action-btn:hover { background: rgba(255, 255, 255, 0.3); }
+  .streak-action-btn.is-active {
+    background: rgba(255, 255, 255, 0.95);
+    color: #dc2626;
+  }
+
+  .streak-sick-banner {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    margin-top: 0.85rem;
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* Rehab streak — separate, calmer card */
+  .rehab-streak-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.1rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .rehab-streak-icon {
+    font-size: 1.6rem;
+  }
+
+  .rehab-streak-main { flex: 1; line-height: 1.15; }
+
+  .rehab-streak-num {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--text);
+  }
+
+  .rehab-streak-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-mute);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .rehab-streak-best {
+    font-size: 0.74rem;
+    color: var(--text-mute);
+    margin-top: 0.2rem;
+  }
+
+  /* ===== EARNINGS MODAL ===== */
+  .earnings-summary {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .earnings-summary-num {
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .earnings-summary-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-mute);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 0.2rem;
+  }
+
+  .earnings-bucket {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .earnings-bucket-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .earnings-bucket-title {
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+
+  .earnings-bucket-count {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-mute);
+  }
+
+  .earnings-bucket-sub {
+    font-size: 0.8rem;
+    color: var(--text-mute);
+    margin-top: 0.35rem;
+  }
+
+  .earnings-help-toggle {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-mute);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .earnings-help-toggle:hover { color: var(--blue-bright); border-color: var(--blue-bright); }
+
+  .earnings-help {
+    background: var(--tint-blue-bg);
+    color: var(--tint-blue-fg);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .earnings-help h4 {
+    font-size: 0.82rem;
+    margin: 0 0 0.4rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .earnings-help ul {
+    margin: 0.3rem 0 0;
+    padding-left: 1.1rem;
+  }
+
+  .earnings-help li { margin-bottom: 0.25rem; }
+
+  .earnings-history-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+
+  .earnings-history-row:last-child { border-bottom: none; }
+
+  .earnings-history-detail {
+    color: var(--text-mute);
+    font-size: 0.78rem;
+  }
+
   /* ===== GROUP NAV BAR ===== */
   .group-nav {
     background: var(--surface);
@@ -1182,6 +1494,51 @@
     text-transform: uppercase;
   }
 
+  .guide-badge {
+    background: linear-gradient(135deg, #8b5cf6, #6366f1);
+    color: white;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Guide-mode body card — replaces the exercise grid for guide-type workouts. */
+  .guide-body {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+  }
+
+  .guide-description {
+    margin: 0;
+    white-space: pre-wrap;
+    font-family: inherit;
+    font-size: 0.95rem;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  /* Guide tracker modal — bigger video link affordance + "Mark complete" CTA */
+  .guide-tracker-video {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: var(--red-mid);
+    color: white;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+
+  .guide-tracker-video:hover { background: #b91c1c; }
+
   .group-link {
     display: inline-flex;
     align-items: center;
@@ -1212,6 +1569,45 @@
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 1.25rem;
   }
+
+  /* List view — single column, compact horizontal rows. The image (or
+     placeholder) sits on the left, body content stretches to the right. */
+  .exercise-grid.list-view {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+
+  .exercise-grid.list-view .exercise-card {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .exercise-grid.list-view .exercise-image-wrap,
+  .exercise-grid.list-view .exercise-image-placeholder {
+    width: 110px;
+    min-width: 110px;
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+
+  .exercise-grid.list-view .exercise-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .exercise-grid.list-view .exercise-body {
+    padding: 0.7rem 0.9rem;
+  }
+
+  .exercise-grid.list-view .exercise-name {
+    font-size: 1rem;
+  }
+
+  /* In list view, hide the description and the cover-photo extras to keep
+     rows scannable — the user can tap into edit for full detail. */
+  .exercise-grid.list-view .exercise-desc { display: none; }
+  .exercise-grid.list-view .exercise-history { display: none; }
 
   .exercise-card {
     background: var(--surface);
@@ -1258,20 +1654,95 @@
     .exercise-card.is-alt { margin-left: 0.75rem; }
   }
 
-  /* Small badge on a main exercise card showing how many alts it has. */
+  /* Click-to-open badge on a main exercise card. Tapping it pops up a modal
+     listing the alts; selecting one opens that alt in solo view. */
   .exercise-alt-count {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 0.3rem;
     background: var(--tint-blue-bg);
     color: var(--tint-blue-fg);
-    padding: 0.15rem 0.5rem;
+    padding: 0.2rem 0.55rem;
     border-radius: 999px;
+    font-family: inherit;
     font-size: 0.7rem;
     font-weight: 700;
     margin-left: 0.45rem;
     vertical-align: middle;
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s;
+    -webkit-tap-highlight-color: transparent;
   }
+
+  .exercise-alt-count:hover { background: var(--blue-bright); color: white; }
+
+  /* Alts overview modal — list of alts of a single main exercise. */
+  .alts-overview-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .alts-overview-item {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    background: var(--tint-blue-bg);
+    color: var(--tint-blue-fg);
+    border: none;
+    border-left: 4px solid transparent;
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.12s;
+  }
+
+  .alts-overview-item:hover { transform: translateY(-1px); }
+
+  .alts-overview-item.is-easy    { border-left-color: var(--success); }
+  .alts-overview-item.is-hard    { border-left-color: #f59e0b; }
+  .alts-overview-item.is-hardest { border-left-color: var(--red-mid); }
+
+  .alts-overview-item-tag {
+    margin-left: auto;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-mute);
+  }
+
+  /* Banner shown above the library when a single exercise is in solo focus. */
+  .solo-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--tint-blue-bg);
+    color: var(--tint-blue-fg);
+    border-radius: 10px;
+    padding: 0.65rem 0.95rem;
+    margin-bottom: 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .solo-banner button {
+    background: transparent;
+    border: 1px solid currentColor;
+    color: inherit;
+    border-radius: 999px;
+    padding: 0.3rem 0.85rem;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .solo-banner button:hover { background: rgba(255,255,255,0.1); }
 
   /* The "ghost" element that follows the cursor/finger */
   .drag-ghost {
@@ -2255,7 +2726,7 @@
     background: var(--surface);
     border-top: 1px solid var(--border);
     z-index: 100;
-    padding: 0.4rem 0.25rem max(0.4rem, env(safe-area-inset-bottom));
+    padding: 0.4rem 0.25rem max(1.5rem, env(safe-area-inset-bottom));
     box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
   }
 
@@ -3460,7 +3931,9 @@
   /* Inside the session overlay the background is always dark, so we use fixed
      light blue tones rather than themeable variables */
   .session-rest .session-countdown { color: #dbeafe; }
-  .session-work .session-countdown { color: var(--red-glow); }
+  /* Only colour the digits red while the timer is actively counting down.
+     Idle (pre-start) and finished states use white / green respectively. */
+  .session-work .session-countdown.is-running { color: var(--red-glow); }
   .session-rest .session-progress-fill,
   .session-rest .session-name-color { color: #dbeafe; }
 
@@ -4067,6 +4540,31 @@
     transform: translateX(-50%) translateY(0);
   }
 
+  /* Subtle bottom-left pill that briefly confirms an auto-save write.
+     Smaller and quieter than the main toast so frequent writes don't intrude. */
+  .autosave-status {
+    position: fixed;
+    bottom: 1rem;
+    left: 1rem;
+    background: rgba(10, 31, 68, 0.85);
+    color: white;
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none;
+    z-index: 199;
+  }
+
+  .autosave-status.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
   /* ===== RESPONSIVE ===== */
   @media (max-width: 600px) {
     .toolbar { padding: 1rem; }
@@ -4108,18 +4606,20 @@
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/></svg>
       <input type="text" id="search" placeholder="Search exercises or workouts...">
     </div>
-    <button class="btn btn-secondary" id="addGroupBtn">
-      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-      New Workout
-    </button>
-    <button class="btn btn-primary" id="addExerciseBtn">
-      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-      Add Exercise
-    </button>
-    <button class="btn btn-primary" id="addProgramBtn" style="display:none">
-      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-      New Program
-    </button>
+    <div class="toolbar-actions">
+      <button class="btn btn-secondary" id="addGroupBtn">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+        New Workout
+      </button>
+      <button class="btn btn-primary" id="addExerciseBtn">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+        Add Exercise
+      </button>
+      <button class="btn btn-primary" id="addProgramBtn" style="display:none">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+        New Program
+      </button>
+    </div>
   </div>
 
   <nav class="group-nav" id="groupNav" style="display:none">
@@ -4214,6 +4714,24 @@
         <span class="drawer-item-sub">Replace your data with a backup</span>
       </span>
     </button>
+    <button class="drawer-item" id="drawerAutosaveBtn">
+      <span class="drawer-item-icon">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/></svg>
+      </span>
+      <span class="drawer-item-body">
+        <span class="drawer-item-title">Set auto-save folder</span>
+        <span class="drawer-item-sub">Pick a folder — workout-creator.json updates after every change</span>
+      </span>
+    </button>
+    <button class="drawer-item" id="drawerEarningsBtn">
+      <span class="drawer-item-icon">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3l14 9-14 9V3z" transform="rotate(45 12 12) scale(0.7)" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2l2.39 4.84L20 8l-4 3.9.94 5.5L12 14.77 7.06 17.4 8 11.9 4 8l5.61-1.16L12 2z"/></svg>
+      </span>
+      <span class="drawer-item-body">
+        <span class="drawer-item-title">Earnings</span>
+        <span class="drawer-item-sub">Streak freezes you've earned and how to get more</span>
+      </span>
+    </button>
     <input type="file" id="importFile" accept="application/json,.json" style="display:none">
   </div>
 
@@ -4275,6 +4793,22 @@
           </span>
         </label>
       </div>
+      <div class="form-group">
+        <label class="toggle-row">
+          <div>
+            <span class="toggle-title">Workout Guide</span>
+            <span class="toggle-sub">Save a video + description without per-exercise tracking. Tap Track to mark the whole guide done — counts toward your streak.</span>
+          </div>
+          <span class="toggle-switch">
+            <input type="checkbox" id="groupIsGuide">
+            <span class="toggle-slider"></span>
+          </span>
+        </label>
+      </div>
+      <div class="form-group" id="groupDescriptionWrap">
+        <label for="groupDescription">Description <span class="optional">(optional)</span></label>
+        <textarea id="groupDescription" rows="4" maxlength="800" placeholder="e.g.&#10;3 sets of 10 lunges&#10;30 sec plank&#10;15 push-ups"></textarea>
+      </div>
       <div class="modal-footer">
         <button class="btn btn-ghost" data-close="groupModal">Cancel</button>
         <button class="btn btn-primary" id="saveGroupBtn">Save Workout</button>
@@ -4295,6 +4829,47 @@
     <div class="modal-body">
       <div class="workouts-overview-grid" id="workoutsOverviewGrid"></div>
     </div>
+  </div>
+</div>
+
+<!-- ALTS OVERVIEW MODAL — opened from a main exercise card's alt-count badge -->
+<div class="modal-backdrop" id="altsOverviewModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="altsOverviewTitle">Alternatives</div>
+      <button class="btn btn-icon" data-close="altsOverviewModal">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="alts-overview-list" id="altsOverviewList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- GUIDE TRACKER MODAL — simple video + description view with a Mark complete button -->
+<div class="modal-backdrop" id="guideTrackerModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="guideTrackerTitle">Workout</div>
+      <button class="btn btn-icon" data-close="guideTrackerModal">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="guideTrackerBody"></div>
+  </div>
+</div>
+
+<!-- EARNINGS MODAL — explains the freeze system + shows what's in hand -->
+<div class="modal-backdrop" id="earningsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Earnings</div>
+      <button class="btn btn-icon" data-close="earningsModal">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="earningsBody"></div>
   </div>
 </div>
 
@@ -4512,6 +5087,19 @@
       </div>
 
       <div class="form-group">
+        <label class="toggle-row">
+          <div>
+            <span class="toggle-title">Rehab program</span>
+            <span class="toggle-sub">Sessions tracked from this program count toward your separate rehab streak.</span>
+          </div>
+          <span class="toggle-switch">
+            <input type="checkbox" id="programIsRehab">
+            <span class="toggle-slider"></span>
+          </span>
+        </label>
+      </div>
+
+      <div class="form-group">
         <label>Schedule</label>
         <div style="font-size: 0.78rem; color: var(--text-mute); margin-bottom: 0.6rem;">
           Tap a day to add or remove groups.
@@ -4597,6 +5185,13 @@
           Used for any exercise that doesn't specify its own unit.
         </div>
       </div>
+      <div class="form-group">
+        <label for="settingsStreakGoal">Streak goal (days)</label>
+        <input type="number" id="settingsStreakGoal" min="1" max="365" placeholder="30">
+        <div style="font-size: 0.75rem; color: var(--text-mute); margin-top: 0.4rem;">
+          Shown as progress on your streak card. Leave blank for no goal.
+        </div>
+      </div>
       <button class="btn btn-primary" id="saveSettingsBtn" style="width: 100%; margin-top: 0.5rem;">Save</button>
     </div>
   </div>
@@ -4673,6 +5268,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<div class="autosave-status" id="autosaveStatus" aria-live="polite">💾 Auto-saved</div>
 
 <script>
   // ===== STATE =====
@@ -4690,6 +5286,10 @@
   // mainExerciseId is the exercise this is a variant of; altTag is 'easy' | 'hard' | 'hardest'.
   let currentAltMainId = null;
   let currentAltTag = null;
+  // When set, the library renders only this single exercise (a solo focus view
+  // entered by tapping an alt in the alts overview modal). Cleared by the
+  // "Show all" banner button or by switching workouts / searching.
+  let soloExerciseId = null;
   let activeTagFilters = new Set(); // tags the user has clicked to filter by
   let currentView = 'home'; // 'home' | 'library' | 'programs' | 'track' | 'progress'
   let viewingProgramId = null; // when set, we're showing a program's detail page
@@ -4749,6 +5349,45 @@
         parsed.sessionLogs.forEach(log => {
           if (!log.type) log.type = Array.isArray(log.sets) ? 'reps' : 'none';
         });
+        // Migration: streak/reward system
+        if (!parsed.streak || typeof parsed.streak !== 'object') {
+          parsed.streak = defaultStreakState();
+        } else {
+          const d = defaultStreakState();
+          // Backfill any missing fields without overwriting existing values
+          for (const k in d) {
+            if (parsed.streak[k] === undefined) parsed.streak[k] = d[k];
+          }
+          if (!parsed.streak.sickFreeze) parsed.streak.sickFreeze = d.sickFreeze;
+          if (!parsed.streak.rehab) parsed.streak.rehab = d.rehab;
+          if (!Array.isArray(parsed.streak.activeDates)) parsed.streak.activeDates = [];
+          if (!Array.isArray(parsed.streak.rehabDates)) parsed.streak.rehabDates = [];
+          if (!Array.isArray(parsed.streak.prHistory)) parsed.streak.prHistory = [];
+          // Migrate legacy single-bucket freezes → dual buckets.
+          // Pre-update users had `freezesAvailable: 0..2` (all from streak source).
+          if (parsed.streak.streakFreezesAvailable === undefined) {
+            parsed.streak.streakFreezesAvailable = Math.min(2, parsed.streak.freezesAvailable || 0);
+          }
+          if (parsed.streak.prFreezesAvailable === undefined) {
+            parsed.streak.prFreezesAvailable = 0;
+          }
+          parsed.streak.freezesAvailable =
+            parsed.streak.streakFreezesAvailable + parsed.streak.prFreezesAvailable;
+        }
+        // Backfill activeDates / rehabDates from existing session logs on first run.
+        // Existing logs predate the fromRehab flag so they only populate activeDates.
+        if (parsed.streak.activeDates.length === 0 && parsed.sessionLogs.length > 0) {
+          const ymd = ms => {
+            const d = new Date(ms);
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          };
+          const seen = new Set();
+          parsed.sessionLogs.forEach(log => {
+            const k = ymd(log.completedAt);
+            if (!seen.has(k)) { seen.add(k); parsed.streak.activeDates.push(k); }
+          });
+          parsed.streak.activeDates.sort();
+        }
         return parsed;
       }
     } catch (e) { console.warn('Failed to load state:', e); }
@@ -4757,7 +5396,35 @@
       exercises: [],
       programs: [],
       settings: { defaultWeightUnit: 'kg' },
-      sessionLogs: []
+      sessionLogs: [],
+      streak: defaultStreakState()
+    };
+  }
+
+  // The full streak/reward state shape — reused by loadState (default + migration)
+  // and clearAllProgress paths. Kept in one place so the schema doesn't drift.
+  function defaultStreakState() {
+    return {
+      current: 0,                  // current consecutive-day streak (incl. freeze/sick days)
+      best: 0,                     // longest streak ever
+      milestoneCounter: 0,         // active days since last freeze consumption — earns +1 freeze every 7
+      // Two-bucket freeze system. Total cap is 5: at most 2 from 7-day streak
+      // milestones, at most 3 from beating exercise PRs. Display sums them.
+      streakFreezesAvailable: 0,   // 0..2 — refilled by milestones
+      prFreezesAvailable: 0,       // 0..3 — refilled by PRs in valid sessions
+      freezesAvailable: 0,         // sum of the two — what's consumed on missed days
+      freezeUsedDates: [],         // YYYY-MM-DD list — days a streak freeze covered
+      prHistory: [],               // [{exerciseId, value, date, sessionId}] — anti-grind cooldown source
+      activeDates: [],             // YYYY-MM-DD with ≥1 log (kept independent of pruned sessionLogs)
+      rehabDates: [],              // YYYY-MM-DD with ≥1 rehab log
+      sickFreeze: {
+        startedOn: null,           // YYYY-MM-DD when user toggled sick on
+        daysConsumed: 0            // 0..5; auto-cleared when it hits 5
+      },
+      rehab: {
+        current: 0,
+        best: 0
+      }
     };
   }
 
@@ -4769,6 +5436,11 @@
       showToast('Storage full — try smaller images or a URL instead');
       console.error('Save failed:', e);
     }
+    // Auto-save to the user's chosen JSON file. The first call after a fresh
+    // install (no handle in IDB, user hasn't declined) triggers the file
+    // picker; subsequent calls write silently. Fires from the user gesture
+    // that caused the save, so the picker is allowed to open.
+    maybePromptAutosaveFirstRun().then(() => scheduleAutosave());
   }
 
   function uid() {
@@ -5048,16 +5720,36 @@
       return true;
     };
 
+    // Solo focus is mutually exclusive with search and only valid for an
+    // exercise in the current workout. Clear it under any other condition.
+    if (soloExerciseId) {
+      const solo = state.exercises.find(e => e.id === soloExerciseId);
+      if (search || !solo || solo.groupId !== selectedGroupId) soloExerciseId = null;
+    }
+
     let html = filterBarHtml;
     if (search) {
       html += renderSearchResults(search, tagFilter);
     } else {
       const group = state.groups.find(g => g.id === selectedGroupId);
       if (group) {
-        const filtered = sortExercisesGroupedByAlt(
-          state.exercises.filter(e => e.groupId === group.id && tagFilter(e))
-        );
-        html += renderGroupSection(group, filtered);
+        if (soloExerciseId) {
+          // Solo focus: show ONLY the chosen alt (or main), nothing else.
+          const solo = state.exercises.find(e => e.id === soloExerciseId);
+          html += `
+            <div class="solo-banner">
+              <span>Showing ${escapeHtml(displayName(solo.name))}${altSuffix(solo) ? ' — ' + escapeHtml(altSuffix(solo)) : ''} only</span>
+              <button onclick="clearSoloExercise()">Show all</button>
+            </div>`;
+          html += renderGroupSection(group, [solo]);
+        } else {
+          // Normal list: alts are excluded — they're reachable only through
+          // the alts overview modal on each main card.
+          const mains = sortExercisesGroupedByAlt(
+            state.exercises.filter(e => e.groupId === group.id && !e.isAlt && tagFilter(e))
+          );
+          html += renderGroupSection(group, mains);
+        }
       }
     }
 
@@ -5317,7 +6009,7 @@
       showToast('No workout assigned to this day');
       return;
     }
-    startTracking(workoutId);
+    startTracking(workoutId, programId);
   }
 
   // Track today's day (only meaningful when program has a startDate)
@@ -5343,7 +6035,7 @@
       showToast(`No workout scheduled for today (Week ${loc.weekIndex + 1}, Day ${loc.dayIndex + 1})`);
       return;
     }
-    startTracking(workoutId);
+    startTracking(workoutId, programId);
   }
 
   // Pretty-print "2026-05-12" as "Tue, May 12"
@@ -5366,15 +6058,34 @@
   }
 
   function renderGroupSection(group, exercises) {
-    const overviewLabel = group.isTemplate ? 'Watch full workout' : 'Watch overview';
+    const overviewLabel = group.isTemplate ? 'Watch full workout' : (group.isGuide ? 'Watch video' : 'Watch overview');
+    const viewMode = state.settings?.exerciseView === 'list' ? 'list' : 'grid';
+    const isList = viewMode === 'list';
+    const trackOnClick = group.isGuide ? `openGuideTracker('${group.id}')` : `startTracking('${group.id}')`;
+    // Body content: Guide mode swaps the exercise grid for a description card.
+    const bodyHtml = group.isGuide
+      ? `<div class="guide-body">
+          ${group.description
+            ? `<pre class="guide-description">${escapeHtml(group.description)}</pre>`
+            : `<p style="color: var(--text-mute); font-style: italic; margin: 0;">No description yet — tap edit to add one.</p>`}
+        </div>`
+      : (exercises.length === 0
+          ? `<div class="empty-state" style="padding: 2.5rem;"><p>No exercises yet.</p>
+               <button class="btn btn-primary" onclick="openExerciseModal(null, '${group.id}')" style="margin-top: 1rem;">Add first exercise</button>
+             </div>`
+          : `<div class="reorder-hint" id="reorderHint-${group.id}">Hold and drag to rearrange — release to drop</div>
+             <div class="exercise-grid${isList ? ' list-view' : ''}" data-grid-group="${group.id}">${exercises.map(renderCard).join('')}</div>`);
     return `
       <section class="group" id="group-${group.id}" data-group-id="${group.id}">
         <div class="group-header">
           <div class="group-title-wrap">
             <div class="group-bar"></div>
             <h2 class="group-title">${escapeHtml(displayName(group.name))}</h2>
-            <span class="group-count">${exercises.length} ${exercises.length === 1 ? 'exercise' : 'exercises'}</span>
+            ${group.isGuide
+              ? '<span class="group-count">Guide</span>'
+              : `<span class="group-count">${exercises.length} ${exercises.length === 1 ? 'exercise' : 'exercises'}</span>`}
             ${group.isTemplate ? '<span class="template-badge">Single video</span>' : ''}
+            ${group.isGuide ? '<span class="guide-badge">Guide</span>' : ''}
             ${group.link ? `
               <a href="${escapeAttr(group.link)}" target="_blank" rel="noopener" class="group-link" title="Open overview">
                 <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -5382,13 +6093,18 @@
               </a>` : ''}
           </div>
           <div class="group-actions">
-            <button class="btn btn-track" onclick="startTracking('${group.id}')">
+            ${group.isGuide ? '' : `<button class="btn btn-icon view-toggle-btn" title="${isList ? 'Switch to grid view' : 'Switch to list view'}" onclick="setExerciseView('${isList ? 'grid' : 'list'}')">
+              ${isList
+                ? '<svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h6v6H4zM14 6h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>'
+                : '<svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>'}
+            </button>`}
+            <button class="btn btn-track" onclick="${trackOnClick}">
               <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              Track
+              ${group.isGuide ? 'Open guide' : 'Track'}
             </button>
-            <button class="btn btn-icon" title="Add exercise to this workout" onclick="openExerciseModal(null, '${group.id}')">
+            ${group.isGuide ? '' : `<button class="btn btn-icon" title="Add exercise to this workout" onclick="openExerciseModal(null, '${group.id}')">
               <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-            </button>
+            </button>`}
             <button class="btn btn-icon" title="Edit workout" onclick="openGroupModal('${group.id}')">
               <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
             </button>
@@ -5397,14 +6113,17 @@
             </button>
           </div>
         </div>
-        ${exercises.length === 0
-          ? `<div class="empty-state" style="padding: 2.5rem;"><p>No exercises yet.</p>
-               <button class="btn btn-primary" onclick="openExerciseModal(null, '${group.id}')" style="margin-top: 1rem;">Add first exercise</button>
-             </div>`
-          : `<div class="reorder-hint" id="reorderHint-${group.id}">Hold and drag to rearrange — release to drop</div>
-             <div class="exercise-grid" data-grid-group="${group.id}">${exercises.map(renderCard).join('')}</div>`
-        }
+        ${bodyHtml}
       </section>`;
+  }
+
+  // Persist the user's preferred layout for the exercise grid.
+  function setExerciseView(mode) {
+    if (mode !== 'grid' && mode !== 'list') return;
+    if (!state.settings) state.settings = {};
+    state.settings.exerciseView = mode;
+    saveState();
+    render();
   }
 
   function renderSearchResults(search, tagFilter = () => true) {
@@ -5435,6 +6154,7 @@
 
   function selectGroup(groupId) {
     selectedGroupId = groupId;
+    soloExerciseId = null; // switching workouts exits solo focus
     render();
   }
 
@@ -5451,6 +6171,38 @@
   function selectGroupFromOverview(groupId) {
     closeModal('workoutsOverviewModal');
     selectGroup(groupId);
+  }
+
+  // Open a modal listing the alts of a given main exercise. Tapping an alt
+  // closes the modal and puts the library into solo focus on that alt.
+  function openAltsOverview(mainId) {
+    const main = state.exercises.find(e => e.id === mainId);
+    if (!main) return;
+    const alts = getAltsOf(mainId);
+    document.getElementById('altsOverviewTitle').textContent =
+      `Alternatives — ${displayName(main.name)}`;
+    const list = document.getElementById('altsOverviewList');
+    list.innerHTML = alts.map((a, i) => `
+      <button class="alts-overview-item is-${a.altTag}" onclick="focusSoloExercise('${a.id}')">
+        <span>${escapeHtml(displayName(a.name))}</span>
+        <span class="alts-overview-item-tag">alt ${i + 1} · ${escapeHtml(a.altTag)}</span>
+      </button>
+    `).join('');
+    document.getElementById('altsOverviewModal').classList.add('active');
+  }
+
+  // Enter solo focus mode on a single exercise. Library re-renders to show
+  // only that card plus a banner with "Show all" to return.
+  function focusSoloExercise(exerciseId) {
+    closeModal('altsOverviewModal');
+    soloExerciseId = exerciseId;
+    render();
+  }
+
+  // Leave solo focus and return to the full library view.
+  function clearSoloExercise() {
+    soloExerciseId = null;
+    render();
   }
 
   function renderCard(ex) {
@@ -5529,12 +6281,16 @@
 
     const altSfx = altSuffix(ex);
     const altSuffixHtml = altSfx ? `<span class="exercise-alt-suffix">${escapeHtml(altSfx)}</span>` : '';
-    // Alt cards are visually nested under their main (indent + colored border by difficulty).
-    const altCardClass = (ex.isAlt && ex.altTag) ? ` is-alt is-alt-${ex.altTag}` : '';
-    // Main exercises get a small "N alternatives" badge in the title row.
+    // Alt cards still get the indent + colored difficulty border for solo view.
+    const isAltCard = ex.isAlt && ex.altTag;
+    const altCardClass = isAltCard ? ` is-alt is-alt-${ex.altTag}` : '';
+    // Main exercises with alts show a clickable badge that opens the alts
+    // overview modal — tapping an alt there enters solo focus.
     const altsBelow = !ex.isAlt ? getAltsOf(ex.id) : [];
     const altCountHtml = altsBelow.length > 0
-      ? `<span class="exercise-alt-count" title="${altsBelow.length} alternative${altsBelow.length === 1 ? '' : 's'}">${altsBelow.length} alt${altsBelow.length === 1 ? '' : 's'}</span>`
+      ? `<button type="button" class="exercise-alt-count" onclick="openAltsOverview('${ex.id}')" title="Show ${altsBelow.length} alternative${altsBelow.length === 1 ? '' : 's'}">
+          ${altsBelow.length} alt${altsBelow.length === 1 ? '' : 's'}
+        </button>`
       : '';
     return `
       <article class="exercise-card${altCardClass}" data-exercise-id="${ex.id}">
@@ -5683,6 +6439,8 @@
     const linkInput = document.getElementById('groupLink');
     const startInput = document.getElementById('groupStartTime');
     const templateToggle = document.getElementById('groupIsTemplate');
+    const guideToggle = document.getElementById('groupIsGuide');
+    const descInput = document.getElementById('groupDescription');
     if (groupId) {
       const group = state.groups.find(g => g.id === groupId);
       titleEl.textContent = 'Edit Workout';
@@ -5691,12 +6449,16 @@
       const existingStart = group?.link ? extractStartTime(group.link) : 0;
       startInput.value = existingStart ? formatSecondsAsTime(existingStart) : '';
       templateToggle.checked = !!group?.isTemplate;
+      guideToggle.checked = !!group?.isGuide;
+      descInput.value = group?.description || '';
     } else {
       titleEl.textContent = 'New Workout';
       nameInput.value = '';
       linkInput.value = '';
       startInput.value = '';
       templateToggle.checked = false;
+      guideToggle.checked = false;
+      descInput.value = '';
     }
     document.getElementById('groupNameError').classList.remove('active');
     document.getElementById('groupLinkError').classList.remove('active');
@@ -5708,18 +6470,28 @@
 
   // When template mode is on, the start-time field doesn't make sense for the
   // overview link (the URL itself is the master video, not a starting offset).
-  // Hide it and label the link as required.
+  // Hide it and label the link as required. Single-video and Guide modes are
+  // mutually exclusive — turning one on forces the other off.
   function updateGroupTemplateUI() {
-    const isTemplate = document.getElementById('groupIsTemplate').checked;
+    const templateToggle = document.getElementById('groupIsTemplate');
+    const guideToggle = document.getElementById('groupIsGuide');
+    const isTemplate = templateToggle.checked;
+    const isGuide = guideToggle.checked;
     const startWrap = document.getElementById('groupStartTimeWrap');
     const linkLabel = document.getElementById('groupLinkLabel');
 
-    startWrap.style.display = isTemplate ? 'none' : '';
+    startWrap.style.display = (isTemplate || isGuide) ? 'none' : '';
     if (isTemplate) {
       linkLabel.innerHTML = 'Workout video <span class="optional">(required)</span>';
+    } else if (isGuide) {
+      linkLabel.innerHTML = 'Video URL <span class="optional">(optional)</span>';
     } else {
       linkLabel.innerHTML = 'Overview link <span class="optional">(optional)</span>';
     }
+    // Disable whichever toggle the user didn't just turn on, so they can't both
+    // be active. Visual cue + actual prevention.
+    templateToggle.disabled = isGuide;
+    guideToggle.disabled = isTemplate;
   }
 
   function saveGroup() {
@@ -5727,6 +6499,8 @@
     const rawLink = document.getElementById('groupLink').value.trim();
     const startTimeRaw = document.getElementById('groupStartTime').value.trim();
     const isTemplate = document.getElementById('groupIsTemplate').checked;
+    const isGuide = document.getElementById('groupIsGuide').checked;
+    const description = document.getElementById('groupDescription').value.trim();
     const nameErr = document.getElementById('groupNameError');
     const linkErr = document.getElementById('groupLinkError');
     nameErr.classList.remove('active');
@@ -5744,9 +6518,9 @@
     }
     if (!valid) return;
 
-    // Apply start time to the link (only relevant when NOT a template)
+    // Apply start time to the link (only relevant when NOT a template/guide)
     let link = rawLink;
-    if (!isTemplate && rawLink && startTimeRaw) {
+    if (!isTemplate && !isGuide && rawLink && startTimeRaw) {
       const seconds = parseTimeInput(startTimeRaw);
       if (seconds !== null && seconds > 0) {
         link = applyStartTime(rawLink, seconds);
@@ -5754,7 +6528,7 @@
         link = stripStartTime(rawLink);
       }
     } else if (rawLink) {
-      // Template mode OR no start time → strip any existing timestamp from URL
+      // Template/Guide mode OR no start time → strip any existing timestamp
       link = stripStartTime(rawLink);
     }
 
@@ -5764,10 +6538,12 @@
         group.name = name;
         group.link = link;
         group.isTemplate = isTemplate;
+        group.isGuide = isGuide;
+        group.description = description;
       }
       showToast('Workout updated');
     } else {
-      const newGroup = { id: uid(), name, link, isTemplate };
+      const newGroup = { id: uid(), name, link, isTemplate, isGuide, description };
       state.groups.push(newGroup);
       selectedGroupId = newGroup.id; // jump straight to the new group
       showToast('Workout created');
@@ -5826,6 +6602,7 @@
       weeksInput.value = p.weeks;
       daysInput.value = p.daysPerWeek;
       startInput.value = p.startDate || '';
+      document.getElementById('programIsRehab').checked = !!p.isRehab;
       // Deep clone the schedule for editing
       editingSchedule = (p.schedule || []).map(week =>
         Array.isArray(week) ? week.map(day => Array.isArray(day) ? [...day] : []) : []
@@ -5837,6 +6614,7 @@
       weeksInput.value = 4;
       daysInput.value = 5;
       startInput.value = '';
+      document.getElementById('programIsRehab').checked = false;
       editingSchedule = [];
     }
     resizeEditingSchedule(parseInt(weeksInput.value, 10), parseInt(daysInput.value, 10));
@@ -5947,6 +6725,7 @@
     const daysPerWeek = Math.max(1, Math.min(7, parseInt(document.getElementById('programDays').value, 10) || 1));
     // YYYY-MM-DD or empty string. Stored as-is (no timezone conversion needed for a calendar date).
     const startDate = document.getElementById('programStartDate').value || '';
+    const isRehab = !!document.getElementById('programIsRehab').checked;
 
     if (!name) {
       document.getElementById('programNameError').classList.add('active');
@@ -5958,10 +6737,10 @@
 
     if (editingProgramId) {
       const p = state.programs.find(x => x.id === editingProgramId);
-      if (p) Object.assign(p, { name, description, weeks, daysPerWeek, startDate, schedule: editingSchedule });
+      if (p) Object.assign(p, { name, description, weeks, daysPerWeek, startDate, isRehab, schedule: editingSchedule });
       showToast('Program updated');
     } else {
-      const newProgram = { id: uid(), name, description, weeks, daysPerWeek, startDate, schedule: editingSchedule, createdAt: Date.now() };
+      const newProgram = { id: uid(), name, description, weeks, daysPerWeek, startDate, isRehab, schedule: editingSchedule, createdAt: Date.now() };
       state.programs.push(newProgram);
       viewingProgramId = newProgram.id; // jump straight into it
       showToast('Program created');
@@ -6520,6 +7299,181 @@
     showToast._t = setTimeout(() => toast.classList.remove('show'), 2200);
   }
 
+  // ===== AUTO-SAVE TO JSON FILE =====
+  // Uses the File System Access API: the user picks a FOLDER once, and we
+  // overwrite `workout-creator.json` inside it after every change. The
+  // directory handle is stored in IndexedDB (it can't live in localStorage).
+  // New device = empty IDB = re-prompt on first edit.
+  // Browsers without API support (e.g. Firefox, mobile Safari) fall back to
+  // localStorage-only — no toast, just silent skip.
+  const AUTOSAVE_DB = 'wc-autosave';
+  const AUTOSAVE_STORE = 'handles';
+  const AUTOSAVE_KEY = 'dirHandle';
+  const AUTOSAVE_FILENAME = 'workout-creator.json';
+  const AUTOSAVE_DEBOUNCE_MS = 500;
+
+  let autosaveHandle = null;       // cached FileSystemDirectoryHandle, if granted this session
+  let autosaveDebounce = null;     // pending debounced write timer
+  let autosavePromptInFlight = false; // avoid stacking picker prompts
+
+  // True when this browser supports the File System Access API directory picker.
+  function autosaveSupported() {
+    return typeof window.showDirectoryPicker === 'function';
+  }
+
+  // Open a single-store IDB for stashing the file handle. Resolves with the db.
+  function openAutosaveDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(AUTOSAVE_DB, 1);
+      req.onupgradeneeded = () => {
+        req.result.createObjectStore(AUTOSAVE_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function idbGetHandle() {
+    return openAutosaveDB().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction(AUTOSAVE_STORE, 'readonly');
+      const req = tx.objectStore(AUTOSAVE_STORE).get(AUTOSAVE_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    })).catch(() => null);
+  }
+
+  function idbPutHandle(handle) {
+    return openAutosaveDB().then(db => new Promise((resolve, reject) => {
+      const tx = db.transaction(AUTOSAVE_STORE, 'readwrite');
+      tx.objectStore(AUTOSAVE_STORE).put(handle, AUTOSAVE_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    })).catch(() => {});
+  }
+
+  function idbClearHandle() {
+    return openAutosaveDB().then(db => new Promise((resolve) => {
+      const tx = db.transaction(AUTOSAVE_STORE, 'readwrite');
+      tx.objectStore(AUTOSAVE_STORE).delete(AUTOSAVE_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    })).catch(() => {});
+  }
+
+  // Prompt the user to pick a save folder. Called from a user gesture.
+  // Returns the granted directory handle, or null if cancelled / denied.
+  async function pickAutosaveFile() {
+    if (!autosaveSupported()) {
+      showToast('Auto-save not supported on this browser');
+      return null;
+    }
+    if (autosavePromptInFlight) return null;
+    autosavePromptInFlight = true;
+    try {
+      const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+      autosaveHandle = handle;
+      await idbPutHandle(handle);
+      // Clear the "declined" flag — user just opted in
+      if (state.settings?.autosaveDeclined) {
+        state.settings.autosaveDeclined = false;
+      }
+      // Write current state immediately so the file exists with real content
+      await writeAutosaveNow();
+      showToast(`Auto-save enabled — ${AUTOSAVE_FILENAME}`);
+      return handle;
+    } catch (e) {
+      // User cancelled the picker — record so we don't auto-prompt again
+      if (e && e.name === 'AbortError') {
+        if (!state.settings) state.settings = {};
+        state.settings.autosaveDeclined = true;
+      } else {
+        console.warn('Picker failed:', e);
+      }
+      return null;
+    } finally {
+      autosavePromptInFlight = false;
+    }
+  }
+
+  // Verify (and request, if needed) write permission on the cached handle.
+  // Permission persists within a session but expires after a page reload, so
+  // this is called lazily before each write.
+  async function ensureAutosavePermission(handle) {
+    if (!handle || typeof handle.queryPermission !== 'function') return false;
+    let p = await handle.queryPermission({ mode: 'readwrite' });
+    if (p === 'granted') return true;
+    p = await handle.requestPermission({ mode: 'readwrite' });
+    return p === 'granted';
+  }
+
+  // Actually write state to AUTOSAVE_FILENAME inside the chosen directory.
+  // Returns true on success.
+  async function writeAutosaveNow() {
+    if (!autosaveHandle) autosaveHandle = await idbGetHandle();
+    if (!autosaveHandle) return false;
+    const ok = await ensureAutosavePermission(autosaveHandle);
+    if (!ok) {
+      showToast('Auto-save paused — re-enable from the menu');
+      return false;
+    }
+    try {
+      const fileHandle = await autosaveHandle.getFileHandle(AUTOSAVE_FILENAME, { create: true });
+      const payload = JSON.stringify({
+        app: 'exercise-library',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: state
+      }, null, 2);
+      const writable = await fileHandle.createWritable();
+      await writable.write(payload);
+      await writable.close();
+      flashAutosaveStatus();
+      return true;
+    } catch (e) {
+      console.warn('Auto-save write failed:', e);
+      return false;
+    }
+  }
+
+  // Briefly flash the auto-save pill in the corner. Debounced so a burst of
+  // writes only flashes once.
+  function flashAutosaveStatus() {
+    const el = document.getElementById('autosaveStatus');
+    if (!el) return;
+    el.textContent = `💾 Auto-saved — ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    el.classList.add('show');
+    clearTimeout(flashAutosaveStatus._t);
+    flashAutosaveStatus._t = setTimeout(() => el.classList.remove('show'), 1500);
+  }
+
+  // Public entry point — debounced. Fires from saveState() after every change.
+  function scheduleAutosave() {
+    if (!autosaveSupported()) return;
+    clearTimeout(autosaveDebounce);
+    autosaveDebounce = setTimeout(() => { writeAutosaveNow(); }, AUTOSAVE_DEBOUNCE_MS);
+  }
+
+  // First-run nudge: on the first save where there's no handle stored yet AND
+  // the user hasn't previously declined, ask them where to save. Triggered from
+  // a user gesture (their save action), so the picker is allowed to open.
+  async function maybePromptAutosaveFirstRun() {
+    if (!autosaveSupported()) return;
+    if (autosaveHandle) return; // already set up this session
+    if (state.settings?.autosaveDeclined) return; // user opted out
+    const stored = await idbGetHandle();
+    if (stored) { autosaveHandle = stored; return; } // had one from a prior session
+    await pickAutosaveFile();
+  }
+
+  // Drawer-triggered "(Re)set auto-save file" — always prompts the picker.
+  async function chooseAutosaveFile() {
+    if (!autosaveSupported()) {
+      showToast('Auto-save not supported on this browser');
+      return;
+    }
+    await pickAutosaveFile();
+  }
+
   // ===== BACKUP / RESTORE =====
   const BACKUP_KEY = 'exerciseLibrary_lastBackup';
   const BANNER_DISMISS_KEY = 'exerciseLibrary_bannerDismissed';
@@ -6640,6 +7594,22 @@
   document.getElementById('dayPickerSaveBtn').addEventListener('click', commitDayPicker);
   document.getElementById('search').addEventListener('input', render);
 
+  // Search expand/collapse: tap the icon to expand, blur-with-empty to collapse.
+  // Keeps a tap target instead of a full input bar when nothing's being searched.
+  (() => {
+    const wrap = document.querySelector('.search-wrap');
+    const input = document.getElementById('search');
+    wrap.addEventListener('click', () => {
+      if (wrap.classList.contains('is-active')) return;
+      wrap.classList.add('is-active');
+      // Defer focus so the click doesn't immediately blur via the same event
+      setTimeout(() => input.focus(), 0);
+    });
+    input.addEventListener('blur', () => {
+      if (!input.value.trim()) wrap.classList.remove('is-active');
+    });
+  })();
+
   // ===== TIMER WIRING =====
   document.getElementById('timerStartBtn').addEventListener('click', startTimer);
   document.getElementById('timerResetBtn').addEventListener('click', resetTimer);
@@ -6755,6 +7725,9 @@
   document.getElementById('saveSettingsBtn').addEventListener('click', () => {
     if (!state.settings) state.settings = {};
     state.settings.defaultWeightUnit = document.getElementById('settingsWeightUnit').value;
+    const goalRaw = document.getElementById('settingsStreakGoal').value.trim();
+    const goal = goalRaw ? Math.max(1, Math.min(365, parseInt(goalRaw, 10) || 0)) : 0;
+    state.settings.streakGoal = goal || null; // null = no goal
     saveState();
     closeModal('settingsModal');
     showToast('Settings saved');
@@ -6814,9 +7787,18 @@
   document.getElementById('drawerImportBtn').addEventListener('click', () => {
     document.getElementById('importFile').click();
   });
+  document.getElementById('drawerAutosaveBtn').addEventListener('click', () => {
+    closeDrawer();
+    chooseAutosaveFile();
+  });
+  document.getElementById('drawerEarningsBtn').addEventListener('click', () => {
+    closeDrawer();
+    openEarningsModal();
+  });
   document.getElementById('drawerSettingsBtn').addEventListener('click', () => {
     closeDrawer();
     document.getElementById('settingsWeightUnit').value = state.settings?.defaultWeightUnit || 'kg';
+    document.getElementById('settingsStreakGoal').value = state.settings?.streakGoal || '';
     setTheme(getCurrentTheme());
     document.getElementById('settingsModal').classList.add('active');
   });
@@ -6895,6 +7877,7 @@
     updateStartTimeFieldState('groupLink', 'groupStartTime', 'groupStartTimeHint');
   });
   document.getElementById('groupIsTemplate').addEventListener('change', updateGroupTemplateUI);
+  document.getElementById('groupIsGuide').addEventListener('change', updateGroupTemplateUI);
   // When the user picks a different group from the exercise modal, re-apply template UI
   // and refresh the alt-main dropdown (which is scoped to the selected workout).
   document.getElementById('exGroup').addEventListener('change', () => {
@@ -7011,6 +7994,9 @@
     // Non-destructive runtime swaps from a main exercise to one of its alts.
     // Keyed by session.exercises index; value is the alt's exercise id.
     altSwaps: {},
+    // Set in startTracking; used by PR anti-cheat checks.
+    startedAt: 0,
+    completedExerciseIds: new Set(),
   };
 
   // Returns the effective exercise for the current session step. If the user
@@ -7079,9 +8065,16 @@
   }
 
   // Entry point — called from the Track button on workout headers and the Track tab
-  function startTracking(workoutId) {
+  function startTracking(workoutId, sourceProgramId = null) {
     const workout = state.groups.find(g => g.id === workoutId);
     if (!workout) return;
+    // Guide workouts use the simpler video+description tracker, not the
+    // exercise-by-exercise session walker. Redirect even when called from
+    // program-tracking entry points.
+    if (workout.isGuide) {
+      openGuideTracker(workoutId);
+      return;
+    }
     // Only main exercises walk through the session. Alts surface as in-place
     // swaps on the active exercise screen, not as separate items in the list.
     const exercises = state.exercises
@@ -7091,6 +8084,10 @@
       showToast('This workout has no exercises yet');
       return;
     }
+    // If launched from a rehab program, every log this session creates gets
+    // stamped with fromRehab so the rehab streak can be computed separately.
+    const sourceProgram = sourceProgramId ? state.programs.find(p => p.id === sourceProgramId) : null;
+    const fromRehab = !!(sourceProgram && sourceProgram.isRehab);
     session.active = true;
     session.workoutId = workoutId;
     session.workoutName = workout.name;       // captured at start so renames don't break history
@@ -7099,6 +8096,9 @@
     session.phase = 'config';
     session.sessionId = uid();                // groups all logs from this session
     session.altSwaps = {};                    // index -> altId; non-destructive runtime swaps
+    session.fromRehab = fromRehab;            // set once when the session starts
+    session.startedAt = Date.now();           // wall clock; used by PR anti-cheat (≥ 5 min rule)
+    session.completedExerciseIds = new Set(); // anti-cheat: ≥ 3 unique exercises must be logged
 
     document.getElementById('sessionOverlay').classList.add('active');
     document.body.classList.add('session-active');
@@ -7173,7 +8173,7 @@
     }
   }
 
-  function sessionBeep(freq = 660, duration = 100) {
+  function sessionBeep(freq = 660, duration = 100, volume = 0.3) {
     if (!session.audioCtx) return;
     try {
       const osc = session.audioCtx.createOscillator();
@@ -7183,7 +8183,7 @@
       osc.frequency.value = freq;
       osc.type = 'sine';
       gain.gain.setValueAtTime(0, session.audioCtx.currentTime);
-      gain.gain.linearRampToValueAtTime(0.3, session.audioCtx.currentTime + 0.01);
+      gain.gain.linearRampToValueAtTime(volume, session.audioCtx.currentTime + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.001, session.audioCtx.currentTime + duration / 1000);
       osc.start();
       osc.stop(session.audioCtx.currentTime + duration / 1000);
@@ -7319,7 +8319,7 @@
         ${pickerHtml}
         <div>
           <div class="session-countdown-label">Time remaining</div>
-          <div class="session-countdown${isFinished ? ' is-finished' : ''}" id="sessionCountdown">${formatSecondsAsTime(session.secondsLeft || activeDur)}</div>
+          <div class="session-countdown${isRunning ? ' is-running' : ''}${isFinished ? ' is-finished' : ''}" id="sessionCountdown">${formatSecondsAsTime(session.secondsLeft || activeDur)}</div>
         </div>`;
     } else if (mode === 'reps') {
       bodyExtra = renderSetLogger(ex);
@@ -7523,7 +8523,8 @@
       exerciseId,
       exerciseName: ex?.name,                  // snapshot in case exercise is renamed/deleted later
       completedAt: Date.now(),
-      type: entry.type
+      type: entry.type,
+      fromRehab: !!session.fromRehab           // stamped once per session in startTracking
     };
     if (entry.type === 'reps') {
       logEntry.sets = entry.sets.map(s => ({ reps: s.reps, weight: s.weight || 0 }));
@@ -7544,7 +8545,124 @@
       kept = kept.concat(list.slice(0, 10));
     });
     state.sessionLogs = kept;
+
+    // Track activity dates separately from sessionLogs so the per-exercise
+    // pruning above doesn't erase streak history.
+    const todayKey = localDateKey(logEntry.completedAt);
+    if (!state.streak.activeDates.includes(todayKey)) {
+      state.streak.activeDates.push(todayKey);
+      state.streak.activeDates.sort();
+    }
+    if (logEntry.fromRehab && !state.streak.rehabDates.includes(todayKey)) {
+      state.streak.rehabDates.push(todayKey);
+      state.streak.rehabDates.sort();
+    }
+    // Track unique exercises completed this session — feeds PR anti-cheat.
+    if (session.completedExerciseIds) session.completedExerciseIds.add(exerciseId);
+
+    // PR check & freeze award. Runs before recomputeStreak so the new
+    // prFreezesAvailable count is reflected when freezesAvailable is summed.
+    const prResult = maybeAwardPRFreeze(logEntry, ex);
+
+    // Snapshot before/after so we can announce milestones.
+    const beforeFreezes = state.streak.freezesAvailable;
+    const beforeStreak = state.streak.current;
+    recomputeStreak();
+    if (prResult && prResult.awarded) {
+      showToast(`🏆 New PR — ❄️ freeze earned!`);
+    } else if (state.streak.freezesAvailable > beforeFreezes) {
+      showToast('❄️ Streak freeze earned!');
+    } else if (state.streak.current > beforeStreak && state.streak.current % 7 === 0 && state.streak.freezesAvailable >= 2) {
+      showToast(`🔥 ${state.streak.current}-day streak!`);
+    } else if (prResult && prResult.pr) {
+      // PR but anti-cheat blocked the freeze — still tell the user they hit a PR.
+      showToast('🏆 New PR! Keep at it.');
+    }
     saveState();
+  }
+
+  // Compute the comparable value of a log for PR purposes.
+  // Returns null if not comparable. For reps mode, uses max reps × weight (or
+  // just max reps when no weight) across the session's sets. For time mode,
+  // uses total duration held.
+  function logScore(log) {
+    if (log.type === 'time') return log.duration || 0;
+    if (log.type === 'reps' && Array.isArray(log.sets)) {
+      let best = 0;
+      log.sets.forEach(s => {
+        const score = s.weight ? s.weight * s.reps : s.reps;
+        if (score > best) best = score;
+      });
+      return best;
+    }
+    return null;
+  }
+
+  // Anti-cheat gate + PR detection. Returns:
+  //   { pr: true, awarded: true }   — PR detected and freeze granted
+  //   { pr: true, awarded: false }  — PR detected but anti-cheat blocked the freeze
+  //   { pr: false }                  — not a PR
+  // Side effects: when awarded, increments prFreezesAvailable + records prHistory.
+  function maybeAwardPRFreeze(logEntry, ex) {
+    // Only reps and time exercises produce comparable scores.
+    const score = logScore(logEntry);
+    if (score === null || score <= 0) return { pr: false };
+
+    // Compare against this exercise's previous best (excluding the just-saved log).
+    const previousLogs = (state.sessionLogs || [])
+      .filter(l => l.exerciseId === ex.id && l.id !== logEntry.id);
+    const previousBest = previousLogs.reduce((m, l) => {
+      const s = logScore(l);
+      return s !== null && s > m ? s : m;
+    }, 0);
+    if (score <= previousBest) return { pr: false };
+    // Rule: must beat by ≥ 1 unit (already implicit since score > previousBest, but
+    // both must be integers in practice and we need a meaningful margin).
+    if (score - previousBest < 1) return { pr: false };
+
+    // ---- Anti-cheat gate ----
+    // Rule 1: Session ≥ 5 min active time
+    const sessionDurationSec = session.startedAt ? (Date.now() - session.startedAt) / 1000 : 0;
+    if (sessionDurationSec < 300) {
+      return { pr: true, awarded: false };
+    }
+    // Rule 2: ≥ 3 unique exercises completed in this session
+    const uniqueExCount = session.completedExerciseIds ? session.completedExerciseIds.size : 0;
+    if (uniqueExCount < 3) {
+      return { pr: true, awarded: false };
+    }
+    // Rule 3: For reps mode, all planned sets must be logged.
+    if (logEntry.type === 'reps' && (ex.sets || 1) > 0) {
+      const planned = ex.sets || 1;
+      const logged = Array.isArray(logEntry.sets) ? logEntry.sets.length : 0;
+      if (logged < planned) return { pr: true, awarded: false };
+    }
+    // Rule 4: 7-day cooldown per exercise.
+    const todayKey = localDateKey(logEntry.completedAt);
+    const lastPRForEx = (state.streak.prHistory || [])
+      .filter(p => p.exerciseId === ex.id)
+      .sort((a, b) => b.date.localeCompare(a.date))[0];
+    if (lastPRForEx) {
+      const lastDate = lastPRForEx.date;
+      const cutoff = addDaysKey(todayKey, -6);
+      if (lastDate >= cutoff) return { pr: true, awarded: false };
+    }
+    // Rule 5: PR-source freezes capped at 3.
+    if ((state.streak.prFreezesAvailable || 0) >= 3) {
+      return { pr: true, awarded: false };
+    }
+
+    // All gates passed — award the freeze.
+    state.streak.prFreezesAvailable = (state.streak.prFreezesAvailable || 0) + 1;
+    state.streak.prHistory.push({
+      exerciseId: ex.id,
+      exerciseName: ex.name,
+      value: score,
+      previousBest,
+      date: todayKey,
+      sessionId: session.sessionId
+    });
+    return { pr: true, awarded: true };
   }
 
   function renderSessionRest(nextEx) {
@@ -7621,10 +8739,25 @@
     const ex = currentSessionExercise();
     if (!ex || !ex.duration) return;
     if (session.timerInterval) return; // already running
+    // Click confirmation when the user taps Start.
+    sessionBeep(1500, 25, 0.18);
     session.timerStarted = true;
     if (session.secondsLeft <= 0) session.secondsLeft = activeDurationFor(ex);
+    // Snapshot the starting value so we can tell how long the timer has been running.
+    const startSeconds = session.secondsLeft;
     session.timerInterval = setInterval(() => {
       session.secondsLeft--;
+      const elapsed = startSeconds - session.secondsLeft;
+      // Bell-like "ting" exactly at the 10-second mark — a clear cue without
+      // crossing into the urgent 5..1 countdown territory.
+      if (session.secondsLeft === 10) sessionBeep(1320, 250);
+      // Brief intro ticking during the first 3 seconds — eighth notes (two
+      // ticks per second) so it feels like tick-tick-tick rather than a slow
+      // metronome. Goes silent until the heads-up + countdown beeps take over.
+      if (elapsed <= 3) {
+        sessionBeep(880, 20, 0.06);
+        setTimeout(() => sessionBeep(880, 20, 0.06), 80);
+      }
       if (session.secondsLeft < 6 && session.secondsLeft > 3) sessionBeep(520, 150);
       if (session.secondsLeft <= 3 && session.secondsLeft > 0) sessionBeep(660, 80);
       if (session.secondsLeft <= 0) {
@@ -7931,17 +9064,20 @@
         </div>
       </div>
 
+      ${renderStreakCard()}
+      ${renderRehabStreakCard()}
+
       <div class="home-hero-card">
         ${heroRing}
         <div class="home-hero-stats">
           <div class="home-hero-stat">
-            <div class="home-hero-stat-value">${streak}</div>
-            <div class="home-hero-stat-label">day streak</div>
+            <div class="home-hero-stat-value">${totalSessionCount()}</div>
+            <div class="home-hero-stat-label">total sessions</div>
           </div>
           <div class="home-hero-stat-divider"></div>
           <div class="home-hero-stat">
-            <div class="home-hero-stat-value">${totalSessionCount()}</div>
-            <div class="home-hero-stat-label">total sessions</div>
+            <div class="home-hero-stat-value">${week.active}/7</div>
+            <div class="home-hero-stat-label">this week</div>
           </div>
         </div>
       </div>
@@ -8154,13 +9290,23 @@
     return d;
   }
 
-  // Returns a Set of YYYY-MM-DD strings for days that have at least one log
+  // Returns a Set of YYYY-MM-DD strings for days that have at least one log.
+  // Backed by state.streak.activeDates so per-exercise log pruning (10-cap)
+  // doesn't lose old activity history.
   function activeDayKeys() {
-    const keys = new Set();
-    (state.sessionLogs || []).forEach(log => {
-      keys.add(localDateKey(log.completedAt));
-    });
-    return keys;
+    return new Set((state.streak && state.streak.activeDates) || []);
+  }
+
+  function rehabDayKeys() {
+    return new Set((state.streak && state.streak.rehabDates) || []);
+  }
+
+  // Add N days to a YYYY-MM-DD key. N can be negative.
+  function addDaysKey(key, n) {
+    const [y, m, d] = key.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    dt.setDate(dt.getDate() + n);
+    return localDateKey(dt);
   }
 
   // {active: 3, total: 7, days: [false, true, ...]}  for the current Mon-Sun week
@@ -8176,22 +9322,124 @@
     return { days, active: days.filter(Boolean).length, total: 7 };
   }
 
-  // Streak = consecutive days ending today (or yesterday) with at least one log
+  // Public read of the current streak — backed by the streak engine's
+  // canonical value, recomputed on every relevant event.
   function currentStreakDays() {
-    const keys = activeDayKeys();
-    if (keys.size === 0) return 0;
-    let streak = 0;
-    const cursor = new Date();
-    cursor.setHours(0, 0, 0, 0);
-    // If the user hasn't logged today yet, start from yesterday so the streak doesn't break mid-day
-    if (!keys.has(localDateKey(cursor))) {
-      cursor.setDate(cursor.getDate() - 1);
+    return state.streak?.current || 0;
+  }
+
+  // Replay all activity from earliest log to today, applying the streak rules
+  // (active days, freezes, sick days, resets) and writing the result into
+  // state.streak. Idempotent — safe to call repeatedly. Triggers no toasts:
+  // the caller can compare before/after if it wants to surface events.
+  function recomputeStreak() {
+    if (!state.streak) state.streak = defaultStreakState();
+    const s = state.streak;
+
+    const active = activeDayKeys();
+    const rehab = rehabDayKeys();
+    const todayKey = localDateKey(new Date());
+
+    // Snapshot inputs that the user owns so we can preserve them.
+    const sickStart = s.sickFreeze?.startedOn || null;
+    // PR-source freezes are user-earned (not replayable); we start from the
+    // current count and let consumption decrement it as we walk missed days.
+    let prFreezes = Math.max(0, Math.min(3, s.prFreezesAvailable || 0));
+
+    // Reset derived fields — they'll be rebuilt from the replay.
+    let current = 0;
+    let best = s.best || 0;
+    let milestone = 0;
+    let streakFreezes = 0;       // refilled by 7-day milestones, cap 2
+    let sickConsumed = 0;
+    let freezeUsedDates = [];
+
+    let rehabCurrent = 0;
+    let rehabBest = s.rehab?.best || 0;
+
+    // Find the earliest active date to seed the cursor; nothing to replay if empty.
+    if (active.size === 0 && rehab.size === 0) {
+      s.current = 0;
+      s.milestoneCounter = 0;
+      s.streakFreezesAvailable = 0;
+      s.prFreezesAvailable = prFreezes;
+      s.freezesAvailable = prFreezes;
+      s.freezeUsedDates = [];
+      s.rehab.current = 0;
+      // best stays
+      return;
     }
-    while (keys.has(localDateKey(cursor))) {
-      streak++;
-      cursor.setDate(cursor.getDate() - 1);
+
+    const allDates = [...active, ...rehab].sort();
+    let cursor = allDates[0];
+
+    while (cursor <= todayKey) {
+      const isActive = active.has(cursor);
+      const isRehab = rehab.has(cursor);
+
+      // ---- Day streak ----
+      if (isActive) {
+        current++;
+        milestone++;
+        best = Math.max(best, current);
+        if (milestone > 0 && milestone % 7 === 0 && streakFreezes < 2) {
+          streakFreezes++;
+        }
+      } else if (cursor === todayKey) {
+        // Today is in progress — don't process as missed.
+      } else {
+        // Missed day. Order: sick → streak-source freeze → PR-source freeze → reset.
+        // (Streak source consumed first because it's easier to refill via the
+        //  next 7-day milestone; PR-source is "premium".)
+        const sickActive = sickStart && cursor >= sickStart && sickConsumed < 5;
+        if (sickActive) {
+          current++;
+          sickConsumed++;
+        } else if (streakFreezes > 0) {
+          current++;
+          streakFreezes--;
+          freezeUsedDates.push(cursor);
+          milestone = 0;
+        } else if (prFreezes > 0) {
+          current++;
+          prFreezes--;
+          freezeUsedDates.push(cursor);
+          milestone = 0;
+        } else {
+          current = 0;
+          milestone = 0;
+          freezeUsedDates = [];
+        }
+      }
+
+      // ---- Rehab streak (no freezes; miss = reset) ----
+      if (isRehab) {
+        rehabCurrent++;
+        rehabBest = Math.max(rehabBest, rehabCurrent);
+      } else if (cursor !== todayKey) {
+        rehabCurrent = 0;
+      }
+
+      cursor = addDaysKey(cursor, 1);
     }
-    return streak;
+
+    // Auto-clear sick freeze once it's fully consumed.
+    if (sickStart && sickConsumed >= 5) {
+      s.sickFreeze.startedOn = null;
+      s.sickFreeze.daysConsumed = 0;
+    } else if (sickStart) {
+      s.sickFreeze.daysConsumed = sickConsumed;
+    }
+
+    s.current = current;
+    s.best = best;
+    s.milestoneCounter = milestone;
+    s.streakFreezesAvailable = streakFreezes;
+    s.prFreezesAvailable = prFreezes;
+    s.freezesAvailable = streakFreezes + prFreezes;
+    s.freezeUsedDates = freezeUsedDates;
+    s.rehab.current = rehabCurrent;
+    s.rehab.best = rehabBest;
   }
 
   // Total sessions = unique sessionIds (or fallback to day-buckets for orphan logs)
@@ -8301,6 +9549,274 @@
     render();
   }
 
+  // Delete every sessionLog whose completedAt falls on today (local time).
+  // Used by the "Clear today's logs" button on the progress dashboard.
+  function clearTodayLogs() {
+    if (!confirm('Clear all logs from today? This can\'t be undone.')) return;
+    const todayKey = localDateKey(new Date());
+    const before = (state.sessionLogs || []).length;
+    state.sessionLogs = (state.sessionLogs || []).filter(l => localDateKey(l.completedAt) !== todayKey);
+    const removed = before - state.sessionLogs.length;
+    if (removed === 0) {
+      showToast('No logs from today');
+      return;
+    }
+    // Today no longer counts as active — pull it out of the streak's date sets.
+    state.streak.activeDates = state.streak.activeDates.filter(d => d !== todayKey);
+    state.streak.rehabDates = state.streak.rehabDates.filter(d => d !== todayKey);
+    recomputeStreak();
+    saveState();
+    render();
+    showToast(`Cleared ${removed} log${removed === 1 ? '' : 's'} from today`);
+  }
+
+  // Wipe the progress history for a single exercise. Used by the "Reset" button
+  // on each exercise's progress detail panel.
+  function clearExerciseLogs(exerciseId) {
+    const ex = state.exercises.find(e => e.id === exerciseId);
+    if (!ex) return;
+    if (!confirm(`Reset all progress for "${ex.name}"? This can't be undone.`)) return;
+    state.sessionLogs = (state.sessionLogs || []).filter(l => l.exerciseId !== exerciseId);
+    recomputeStreak();
+    saveState();
+    render();
+    showToast('Exercise progress reset');
+  }
+
+  // Renders the Duolingo-style streak card at the top of the progress dashboard.
+  // Includes: flame + current streak, best, freeze slots, sick toggle (>=30
+  // streak only), and a "Streak reset — get back on it" message when current=0.
+  function renderStreakCard() {
+    const s = state.streak || defaultStreakState();
+    // Two visible streak-source slots + (up to 3) PR-source slots when earned.
+    const streakAvail = s.streakFreezesAvailable || 0;
+    const prAvail = s.prFreezesAvailable || 0;
+    const streakSlots =
+      '<div class="streak-freeze-slot filled" title="Streak freeze ready">❄️</div>'.repeat(streakAvail) +
+      '<div class="streak-freeze-slot" title="Earn via 7-day milestone">❄️</div>'.repeat(2 - streakAvail);
+    // Show PR slots only as they're earned — keeps the UI tidy until users
+    // discover the system via the Earnings menu.
+    const prSlots = '<div class="streak-freeze-slot filled is-pr" title="PR freeze ready">🏆</div>'.repeat(prAvail);
+    const filledSlots = streakSlots + prSlots;
+    const emptySlots = '';
+    const sickActive = !!s.sickFreeze?.startedOn;
+    const sickEligible = s.current >= 30;
+    const daysUntilNextFreeze = s.freezesAvailable < 2 ? (7 - (s.milestoneCounter % 7)) : null;
+    const sickBanner = sickActive
+      ? `<div class="streak-sick-banner">🤒 Sick freeze active — ${5 - (s.sickFreeze.daysConsumed || 0)} day${5 - (s.sickFreeze.daysConsumed || 0) === 1 ? '' : 's'} left</div>`
+      : '';
+    const sickBtn = sickEligible
+      ? `<button class="streak-action-btn${sickActive ? ' is-active' : ''}" onclick="toggleSickFreeze()">${sickActive ? "I'm better — end sick freeze" : "I'm sick (5-day pause)"}</button>`
+      : '';
+    // Only nag about days-to-next-freeze once the user has engaged with the
+    // freeze system — they've either earned at least one freeze, or used one.
+    // A brand-new user on day 1 with no freezes yet shouldn't see this.
+    const freezeUsed = (s.freezeUsedDates || []).length > 0;
+    const showFreezeHint = daysUntilNextFreeze !== null && s.current > 0
+      && (s.freezesAvailable >= 1 || freezeUsed);
+    const earnHint = showFreezeHint
+      ? `<button class="streak-action-btn" disabled style="opacity: 0.7;">${daysUntilNextFreeze} day${daysUntilNextFreeze === 1 ? '' : 's'} to next freeze</button>`
+      : '';
+    const goal = state.settings?.streakGoal || 0;
+    const goalLine = goal > 0
+      ? `<div class="streak-card-best">${s.current >= goal ? `🎯 Goal reached — ${goal} days!` : `Goal: ${s.current}/${goal} days`}</div>`
+      : '';
+    return `
+      <div class="streak-card">
+        <div class="streak-card-row">
+          <span class="streak-flame">${s.current > 0 ? '🔥' : '💤'}</span>
+          <div class="streak-card-main">
+            <div class="streak-card-num">${s.current}</div>
+            <div class="streak-card-label">Day${s.current === 1 ? '' : 's'} streak</div>
+            <div class="streak-card-best">Best: ${s.best} day${s.best === 1 ? '' : 's'}</div>
+            ${goalLine}
+          </div>
+          <div class="streak-freezes">${filledSlots}${emptySlots}</div>
+        </div>
+        ${sickBanner}
+        ${(sickBtn || earnHint) ? `<div class="streak-card-actions">${earnHint}${sickBtn}</div>` : ''}
+      </div>`;
+  }
+
+  function renderRehabStreakCard() {
+    const s = state.streak || defaultStreakState();
+    const hasRehabProgram = (state.programs || []).some(p => p.isRehab);
+    if (!hasRehabProgram && s.rehab.current === 0 && s.rehab.best === 0) return '';
+    return `
+      <div class="rehab-streak-card">
+        <span class="rehab-streak-icon">💊</span>
+        <div class="rehab-streak-main">
+          <div class="rehab-streak-num">${s.rehab.current}</div>
+          <div class="rehab-streak-label">Day${s.rehab.current === 1 ? '' : 's'} rehab streak</div>
+          <div class="rehab-streak-best">Best: ${s.rehab.best} day${s.rehab.best === 1 ? '' : 's'}</div>
+        </div>
+      </div>`;
+  }
+
+  // Render the body of the Earnings modal — current freeze totals, the two
+  // earning buckets (streak vs. PR), the "?" explainer, and recent PR history.
+  function renderEarningsModal() {
+    const s = state.streak || defaultStreakState();
+    const total = (s.streakFreezesAvailable || 0) + (s.prFreezesAvailable || 0);
+    const recentPRs = (s.prHistory || []).slice(-5).reverse();
+    const historyHtml = recentPRs.length === 0
+      ? '<p style="color: var(--text-mute); font-size: 0.85rem; margin: 0.5rem 0 0;">No PR freezes yet — beat one of your bests to earn your first.</p>'
+      : recentPRs.map(p => `
+          <div class="earnings-history-row">
+            <div>
+              <div>${escapeHtml(p.exerciseName || 'Exercise')}</div>
+              <div class="earnings-history-detail">${p.previousBest} → ${p.value}</div>
+            </div>
+            <span class="earnings-history-detail">${escapeHtml(p.date)}</span>
+          </div>`).join('');
+
+    return `
+      <div class="earnings-summary">
+        <div style="font-size: 2rem;">❄️</div>
+        <div>
+          <div class="earnings-summary-num">${total} / 5</div>
+          <div class="earnings-summary-label">Freezes ready</div>
+        </div>
+      </div>
+
+      <div class="earnings-bucket">
+        <div class="earnings-bucket-header">
+          <span class="earnings-bucket-title">🔥 Streak source</span>
+          <span class="earnings-bucket-count">${s.streakFreezesAvailable || 0} / 2</span>
+        </div>
+        <div class="earnings-bucket-sub">Earned automatically — every 7 active days adds one (max 2).</div>
+      </div>
+
+      <div class="earnings-bucket">
+        <div class="earnings-bucket-header">
+          <span class="earnings-bucket-title">🏆 PR source</span>
+          <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <span class="earnings-bucket-count">${s.prFreezesAvailable || 0} / 3</span>
+            <button class="earnings-help-toggle" onclick="toggleEarningsHelp()" aria-label="How to earn">?</button>
+          </div>
+        </div>
+        <div class="earnings-bucket-sub">Want 3 more freezes? Beat your personal records during a real workout.</div>
+
+        <div class="earnings-help" id="earningsHelp" style="display: none;">
+          <h4>How it works</h4>
+          <p>Beat your previous best on any exercise to earn 1 PR freeze (up to 3 in hand). Example: if your push-up best was 30 reps, hit 31 to earn one.</p>
+          <h4>To prevent cheating, the session must:</h4>
+          <ul>
+            <li>Last at least <strong>5 minutes</strong></li>
+            <li>Include at least <strong>3 different exercises</strong></li>
+            <li>Have <strong>all planned sets logged</strong> for the PR exercise</li>
+            <li>Not have earned a PR freeze for that exercise in the last <strong>7 days</strong></li>
+            <li>Beat the previous best by at least <strong>1</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 style="font-size: 0.95rem; margin: 1.25rem 0 0.5rem;">Recent PR freezes</h3>
+      ${historyHtml}
+    `;
+  }
+
+  // ===== GUIDE TRACKER =====
+  // Simple "video + description + Mark complete" view for workouts that don't
+  // use per-exercise tracking. Counts toward the streak/activity log.
+  function openGuideTracker(workoutId) {
+    const group = state.groups.find(g => g.id === workoutId);
+    if (!group || !group.isGuide) return;
+    document.getElementById('guideTrackerTitle').textContent = displayName(group.name);
+    const body = document.getElementById('guideTrackerBody');
+    const todayKey = localDateKey(new Date());
+    const alreadyToday = (state.sessionLogs || []).some(l =>
+      l.workoutId === group.id && l.type === 'guide' && localDateKey(l.completedAt) === todayKey);
+    body.innerHTML = `
+      ${group.link
+        ? `<a class="guide-tracker-video" href="${escapeAttr(group.link)}" target="_blank" rel="noopener">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            Open video
+          </a>`
+        : ''}
+      ${group.description
+        ? `<pre class="guide-description">${escapeHtml(group.description)}</pre>`
+        : '<p style="color: var(--text-mute);">No description.</p>'}
+      <div style="display: flex; gap: 0.5rem; margin-top: 1.25rem;">
+        ${alreadyToday
+          ? '<button class="btn btn-secondary" disabled style="flex: 1;">✓ Already done today</button>'
+          : `<button class="btn btn-primary" onclick="markGuideComplete('${group.id}')" style="flex: 1;">Mark complete</button>`}
+      </div>`;
+    document.getElementById('guideTrackerModal').classList.add('active');
+  }
+
+  // Records a "guide" session log against the workout (no exerciseId), then
+  // updates streak state. One per workout per day to prevent farming the streak.
+  function markGuideComplete(workoutId) {
+    const group = state.groups.find(g => g.id === workoutId);
+    if (!group) return;
+    const todayKey = localDateKey(new Date());
+    const alreadyToday = (state.sessionLogs || []).some(l =>
+      l.workoutId === workoutId && l.type === 'guide' && localDateKey(l.completedAt) === todayKey);
+    if (alreadyToday) {
+      showToast('Already marked done today');
+      return;
+    }
+    if (!Array.isArray(state.sessionLogs)) state.sessionLogs = [];
+    state.sessionLogs.push({
+      id: uid(),
+      sessionId: uid(),
+      workoutId,
+      workoutName: group.name,
+      type: 'guide',
+      completedAt: Date.now(),
+      fromRehab: false
+    });
+    if (!state.streak.activeDates.includes(todayKey)) {
+      state.streak.activeDates.push(todayKey);
+      state.streak.activeDates.sort();
+    }
+    const beforeFreezes = state.streak.freezesAvailable;
+    recomputeStreak();
+    if (state.streak.freezesAvailable > beforeFreezes) {
+      showToast('❄️ Streak freeze earned!');
+    } else {
+      showToast('✓ Guide marked done');
+    }
+    saveState();
+    closeModal('guideTrackerModal');
+    render();
+  }
+
+  function openEarningsModal() {
+    document.getElementById('earningsBody').innerHTML = renderEarningsModal();
+    document.getElementById('earningsModal').classList.add('active');
+  }
+
+  function toggleEarningsHelp() {
+    const el = document.getElementById('earningsHelp');
+    if (!el) return;
+    el.style.display = el.style.display === 'none' ? '' : 'none';
+  }
+
+  // Toggle the sick-freeze on/off. Only callable from the streak card button,
+  // which itself is only rendered when current >= 30.
+  function toggleSickFreeze() {
+    if (!state.streak) state.streak = defaultStreakState();
+    const s = state.streak;
+    if (s.sickFreeze.startedOn) {
+      s.sickFreeze.startedOn = null;
+      s.sickFreeze.daysConsumed = 0;
+      showToast('Sick freeze cleared');
+    } else {
+      if (s.current < 30) {
+        showToast('Sick freeze unlocks at a 30-day streak');
+        return;
+      }
+      s.sickFreeze.startedOn = localDateKey(new Date());
+      s.sickFreeze.daysConsumed = 0;
+      showToast('🤒 Sick freeze active — 5-day pause');
+    }
+    recomputeStreak();
+    saveState();
+    render();
+  }
+
   function renderProgress() {
     const content = document.getElementById('content');
     const nav = document.getElementById('groupNav');
@@ -8347,7 +9863,22 @@
             </div>`
           : '');
 
+    // Show a small "Clear today's logs" button only when there's actually
+    // something to clear today.
+    const todayKey = localDateKey(new Date());
+    const hasTodayLogs = (state.sessionLogs || []).some(l => localDateKey(l.completedAt) === todayKey);
+    const clearTodayBtn = hasTodayLogs
+      ? `<div class="progress-clear-today">
+          <button class="btn btn-ghost btn-small" onclick="clearTodayLogs()" style="color: var(--red-mid);">
+            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a2 2 0 012-2h2a2 2 0 012 2v3"/></svg>
+            Clear today's logs
+          </button>
+        </div>`
+      : '';
+
     content.innerHTML = `
+      ${renderStreakCard()}
+      ${renderRehabStreakCard()}
       <div class="progress-hero">
         ${ringHtml}
         <div class="progress-stats">
@@ -8366,7 +9897,8 @@
         </div>
       </div>
       ${emptyState}
-      ${exercisesHtml}`;
+      ${exercisesHtml}
+      ${clearTodayBtn}`;
   }
 
   // Build the hero ring — a circle showing "X of 7 days active this week"
@@ -8473,6 +10005,11 @@
           <div class="progress-sessions-title">Recent sessions</div>
           ${sessionRows}
           ${logs.length > 8 ? `<div class="progress-sessions-more">+${logs.length - 8} older session${logs.length - 8 === 1 ? '' : 's'}</div>` : ''}
+        </div>
+        <div class="progress-detail-actions">
+          <button class="btn btn-ghost btn-small" onclick="event.stopPropagation(); clearExerciseLogs('${ex.id}')" style="color: var(--red-mid);">
+            Reset progress for this exercise
+          </button>
         </div>
       </div>`;
   }
@@ -9188,10 +10725,36 @@
   window.setTrackTab = setTrackTab;
   window.swapToAlt = swapToAlt;
   window.swapToMain = swapToMain;
+  window.openAltsOverview = openAltsOverview;
+  window.focusSoloExercise = focusSoloExercise;
+  window.clearSoloExercise = clearSoloExercise;
+  window.setExerciseView = setExerciseView;
+  window.clearTodayLogs = clearTodayLogs;
+  window.clearExerciseLogs = clearExerciseLogs;
+  window.toggleSickFreeze = toggleSickFreeze;
+  window.toggleEarningsHelp = toggleEarningsHelp;
+  window.openGuideTracker = openGuideTracker;
+  window.markGuideComplete = markGuideComplete;
+
+  // On every app load, evaluate the streak so missed days since last visit
+  // get processed (freezes consumed, streak reset if needed, etc.).
+  recomputeStreak();
+  saveState();
 
   // Initial render
   render();
   checkBackupReminder();
+
+  // Hide the auto-save drawer item on browsers that don't support the
+  // File System Access API — there's nothing to wire up.
+  if (!autosaveSupported()) {
+    const btn = document.getElementById('drawerAutosaveBtn');
+    if (btn) btn.style.display = 'none';
+  } else {
+    // If we already have a handle from a prior session, cache it so the next
+    // saveState() can write without re-prompting (just re-checking permission).
+    idbGetHandle().then(h => { if (h) autosaveHandle = h; });
+  }
 </script>
 </body>
 </html>
