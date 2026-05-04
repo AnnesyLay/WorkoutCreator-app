@@ -3,8 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#dc2626">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Workouts">
 <title>WorkoutCreator</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%232563eb' rx='20'/><g fill='white'><circle cx='20' cy='50' r='10'/><circle cx='80' cy='50' r='10'/><rect x='32' y='45' width='36' height='10' rx='5'/><rect x='28' y='38' width='8' height='24' rx='2'/><rect x='64' y='38' width='8' height='24' rx='2'/></g></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <script>
   // Apply saved theme as early as possible to avoid a flash of the wrong theme.
   // If the user hasn't picked one, follow the device's color scheme preference
@@ -1522,6 +1528,82 @@
     color: var(--text);
   }
 
+  /* Merge modal — Move vs. Copy mode toggle */
+  .merge-mode-tabs {
+    display: flex;
+    gap: 0.3rem;
+    background: var(--surface);
+    padding: 0.25rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .merge-mode-tab {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 0.55rem 0.4rem;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-mute);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .merge-mode-tab.active {
+    background: var(--blue-mid);
+    color: white;
+  }
+
+  /* Merge modal — checklist of exercises to move from source to target */
+  .merge-exercise-list {
+    max-height: 300px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.4rem;
+  }
+
+  .merge-exercise-row {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .merge-exercise-row:hover { background: var(--bg); }
+
+  .merge-exercise-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--blue-bright);
+    flex-shrink: 0;
+  }
+
+  .merge-exercise-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .merge-exercise-meta {
+    font-size: 0.75rem;
+    color: var(--text-mute);
+    margin-top: 0.15rem;
+  }
+
+  .merge-empty {
+    padding: 1rem;
+    text-align: center;
+    color: var(--text-mute);
+    font-size: 0.85rem;
+  }
+
   /* Guide tracker modal — bigger video link affordance + "Mark complete" CTA */
   .guide-tracker-video {
     display: inline-flex;
@@ -1784,6 +1866,91 @@
   .reorder-hint.active {
     display: block;
     animation: slideDown 0.2s;
+  }
+
+  /* ===== REORDER MODE (compact list) ===== */
+  .reorder-banner {
+    background: var(--tint-blue-bg);
+    color: var(--tint-blue-fg);
+    border-radius: 10px;
+    padding: 0.55rem 0.9rem;
+    margin-bottom: 0.6rem;
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  .reorder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.4rem;
+    background: var(--surface);
+  }
+
+  .reorder-row {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.55rem 0.7rem;
+    background: var(--bg);
+    border-radius: 8px;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .reorder-handle {
+    color: var(--text-mute);
+    font-size: 1.2rem;
+    line-height: 1;
+    flex-shrink: 0;
+    width: 18px;
+    text-align: center;
+  }
+
+  .reorder-name {
+    flex: 1;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .reorder-alt {
+    color: var(--text-mute);
+    font-weight: 500;
+    font-size: 0.82em;
+    margin-left: 0.4rem;
+  }
+
+  .reorder-arrow {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.12s;
+  }
+
+  .reorder-arrow:hover:not(:disabled) {
+    background: var(--blue-bright);
+    color: white;
+    border-color: var(--blue-bright);
+  }
+
+  .reorder-arrow:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
   }
 
   @keyframes slideDown {
@@ -2728,6 +2895,10 @@
     z-index: 100;
     padding: 0.4rem 0.25rem max(1.5rem, env(safe-area-inset-bottom));
     box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
+    /* Promote to its own compositing layer so iOS Safari doesn't freeze the
+       page layer when this fixed element is on screen during a view switch. */
+    transform: translateZ(0);
+    will-change: transform;
   }
 
   .bottom-nav-inner,
@@ -2801,6 +2972,8 @@
     box-shadow: var(--shadow-sm);
     transition: all 0.15s;
     -webkit-tap-highlight-color: transparent;
+    /* Same compositing-layer promotion as the bottom nav. */
+    transform: translateZ(0);
   }
 
   .hamburger-btn:hover {
@@ -3081,9 +3254,45 @@
   .program-week-title {
     font-size: 0.95rem;
     font-weight: 700;
-    margin-bottom: 0.7rem;
     color: var(--tint-blue-fg);
     letter-spacing: 0.02em;
+  }
+
+  /* Header row above each week's day grid: title on the left, copy/paste on the right. */
+  .program-week-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.7rem;
+    gap: 0.5rem;
+  }
+
+  .program-week-actions {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .program-week-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-mute);
+    border-radius: 999px;
+    padding: 0.3rem 0.75rem;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .program-week-btn:hover:not(:disabled) {
+    border-color: var(--blue-bright);
+    color: var(--blue-bright);
+  }
+
+  .program-week-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
   }
 
   .program-days {
@@ -4540,6 +4749,44 @@
     transform: translateX(-50%) translateY(0);
   }
 
+  /* Reminder banner — shown on top of the app when a reminder fires while
+     the user is in the foreground. Persists until dismissed. */
+  .reminder-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(135deg, #f97316, #dc2626);
+    color: white;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transform: translateY(-100%);
+    transition: transform 0.3s ease;
+    z-index: 199;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+
+  .reminder-banner.show { transform: translateY(0); }
+
+  .reminder-banner button {
+    background: rgba(255,255,255,0.25);
+    border: 1px solid rgba(255,255,255,0.4);
+    color: white;
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .reminder-banner button:hover { background: rgba(255,255,255,0.4); }
+
   /* Subtle bottom-left pill that briefly confirms an auto-save write.
      Smaller and quieter than the main toast so frequent writes don't intrude. */
   .autosave-status {
@@ -4723,6 +4970,15 @@
         <span class="drawer-item-sub">Pick a folder — workout-creator.json updates after every change</span>
       </span>
     </button>
+    <button class="drawer-item" id="drawerInstallBtn" style="display:none;">
+      <span class="drawer-item-icon">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>
+      </span>
+      <span class="drawer-item-body">
+        <span class="drawer-item-title">Install app</span>
+        <span class="drawer-item-sub">Add to your home screen for quicker access</span>
+      </span>
+    </button>
     <button class="drawer-item" id="drawerEarningsBtn">
       <span class="drawer-item-icon">
         <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3l14 9-14 9V3z" transform="rotate(45 12 12) scale(0.7)" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2l2.39 4.84L20 8l-4 3.9.94 5.5L12 14.77 7.06 17.4 8 11.9 4 8l5.61-1.16L12 2z"/></svg>
@@ -4843,6 +5099,61 @@
     </div>
     <div class="modal-body">
       <div class="alts-overview-list" id="altsOverviewList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MERGE MODAL — move exercises from one workout into another -->
+<div class="modal-backdrop" id="mergeModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="mergeModalTitle">Merge workout</div>
+      <button class="btn btn-icon" data-close="mergeModal">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Mode</label>
+        <div class="merge-mode-tabs">
+          <button type="button" class="merge-mode-tab active" data-merge-mode="move">Move</button>
+          <button type="button" class="merge-mode-tab" data-merge-mode="copy">Copy</button>
+        </div>
+        <div id="mergeModeHint" style="font-size: 0.75rem; color: var(--text-mute); margin-top: 0.4rem;">
+          Move transfers exercises to the target. Copy duplicates them and keeps the originals here.
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="mergeTarget" id="mergeTargetLabel">Move into</label>
+        <select id="mergeTarget"></select>
+        <div class="form-error" id="mergeTargetError">Pick a different workout.</div>
+      </div>
+      <div class="form-group" id="mergeNewNameWrap" style="display: none;">
+        <label for="mergeNewName">New workout name</label>
+        <input type="text" id="mergeNewName" placeholder="e.g. Lower body day" maxlength="60">
+        <div class="form-error" id="mergeNewNameError">Please name the new workout.</div>
+      </div>
+      <div class="form-group">
+        <label id="mergeExercisesLabel">Exercises to move</label>
+        <div id="mergeExerciseList" class="merge-exercise-list"></div>
+        <div class="form-error" id="mergeExercisesError">Pick at least one exercise.</div>
+      </div>
+      <div class="form-group" id="mergeDeleteSourceWrap">
+        <label class="toggle-row">
+          <div>
+            <span class="toggle-title" id="mergeDeleteSourceTitle">Delete this workout after moving</span>
+            <span class="toggle-sub" id="mergeDeleteSourceSub">Off keeps the source workout with whatever exercises you didn't move.</span>
+          </div>
+          <span class="toggle-switch">
+            <input type="checkbox" id="mergeDeleteSource">
+            <span class="toggle-slider"></span>
+          </span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close="mergeModal">Cancel</button>
+        <button class="btn btn-primary" id="mergeExecuteBtn">Move exercises</button>
+      </div>
     </div>
   </div>
 </div>
@@ -5030,6 +5341,10 @@
         </div>
         <div id="urlTab" class="add-image-row">
           <input type="url" id="exImageUrl" placeholder="https://...">
+          <button type="button" class="btn btn-secondary btn-small" id="pasteUrlBtn" title="Paste URL from clipboard">
+            <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            Paste
+          </button>
           <button type="button" class="btn btn-secondary btn-small" id="addUrlBtn">Add</button>
         </div>
         <div id="uploadTab" style="display: none;">
@@ -5192,6 +5507,23 @@
           Shown as progress on your streak card. Leave blank for no goal.
         </div>
       </div>
+      <div class="form-group">
+        <label class="toggle-row">
+          <div>
+            <span class="toggle-title">Daily reminder</span>
+            <span class="toggle-sub">Get a nudge if you haven't logged a workout by this time. Works best with the app installed to your home screen.</span>
+          </div>
+          <span class="toggle-switch">
+            <input type="checkbox" id="settingsReminderEnabled">
+            <span class="toggle-slider"></span>
+          </span>
+        </label>
+        <div id="settingsReminderTimeWrap" style="margin-top: 0.6rem;">
+          <label for="settingsReminderTime" style="font-size: 0.78rem; color: var(--text-mute); font-weight: 600;">Reminder time</label>
+          <input type="time" id="settingsReminderTime" style="margin-top: 0.3rem;">
+        </div>
+        <div id="settingsReminderHint" style="font-size: 0.75rem; color: var(--text-mute); margin-top: 0.4rem;"></div>
+      </div>
       <button class="btn btn-primary" id="saveSettingsBtn" style="width: 100%; margin-top: 0.5rem;">Save</button>
     </div>
   </div>
@@ -5290,6 +5622,10 @@
   // entered by tapping an alt in the alts overview modal). Cleared by the
   // "Show all" banner button or by switching workouts / searching.
   let soloExerciseId = null;
+  // When non-null, the library renders the workout's exercises as a compact
+  // reorder-only list (just name + drag handle + ↑↓ arrows). Stores the group id
+  // being reordered so other workouts keep their normal rendering.
+  let reorderModeGroupId = null;
   let activeTagFilters = new Set(); // tags the user has clicked to filter by
   let currentView = 'home'; // 'home' | 'library' | 'programs' | 'track' | 'progress'
   let viewingProgramId = null; // when set, we're showing a program's detail page
@@ -5343,6 +5679,12 @@
           parsed.settings = { defaultWeightUnit: 'kg' };
         }
         if (!parsed.settings.defaultWeightUnit) parsed.settings.defaultWeightUnit = 'kg';
+        // Reminder settings — defaults match the UI defaults.
+        if (!parsed.settings.reminder || typeof parsed.settings.reminder !== 'object') {
+          parsed.settings.reminder = { enabled: false, time: '18:00', lastShown: null };
+        }
+        if (typeof parsed.settings.reminder.enabled !== 'boolean') parsed.settings.reminder.enabled = false;
+        if (!parsed.settings.reminder.time) parsed.settings.reminder.time = '18:00';
         // Migration: sessionLogs (history of completed exercises)
         if (!Array.isArray(parsed.sessionLogs)) parsed.sessionLogs = [];
         // Older logs predate the `type` field. They all had `sets` so they're rep-based.
@@ -6062,19 +6404,28 @@
     const viewMode = state.settings?.exerciseView === 'list' ? 'list' : 'grid';
     const isList = viewMode === 'list';
     const trackOnClick = group.isGuide ? `openGuideTracker('${group.id}')` : `startTracking('${group.id}')`;
-    // Body content: Guide mode swaps the exercise grid for a description card.
-    const bodyHtml = group.isGuide
-      ? `<div class="guide-body">
+    const isReordering = reorderModeGroupId === group.id;
+    // Body content branches:
+    //   isReordering → compact reorder-only list (no images, no metadata)
+    //   isGuide      → description card
+    //   default      → standard exercise grid
+    let bodyHtml;
+    if (isReordering) {
+      bodyHtml = renderReorderList(group, exercises);
+    } else if (group.isGuide) {
+      bodyHtml = `<div class="guide-body">
           ${group.description
             ? `<pre class="guide-description">${escapeHtml(group.description)}</pre>`
             : `<p style="color: var(--text-mute); font-style: italic; margin: 0;">No description yet — tap edit to add one.</p>`}
-        </div>`
-      : (exercises.length === 0
-          ? `<div class="empty-state" style="padding: 2.5rem;"><p>No exercises yet.</p>
+        </div>`;
+    } else if (exercises.length === 0) {
+      bodyHtml = `<div class="empty-state" style="padding: 2.5rem;"><p>No exercises yet.</p>
                <button class="btn btn-primary" onclick="openExerciseModal(null, '${group.id}')" style="margin-top: 1rem;">Add first exercise</button>
-             </div>`
-          : `<div class="reorder-hint" id="reorderHint-${group.id}">Hold and drag to rearrange — release to drop</div>
-             <div class="exercise-grid${isList ? ' list-view' : ''}" data-grid-group="${group.id}">${exercises.map(renderCard).join('')}</div>`);
+             </div>`;
+    } else {
+      bodyHtml = `<div class="reorder-hint" id="reorderHint-${group.id}">Hold and drag to rearrange — release to drop</div>
+             <div class="exercise-grid${isList ? ' list-view' : ''}" data-grid-group="${group.id}">${exercises.map(renderCard).join('')}</div>`;
+    }
     return `
       <section class="group" id="group-${group.id}" data-group-id="${group.id}">
         <div class="group-header">
@@ -6093,7 +6444,9 @@
               </a>` : ''}
           </div>
           <div class="group-actions">
-            ${group.isGuide ? '' : `<button class="btn btn-icon view-toggle-btn" title="${isList ? 'Switch to grid view' : 'Switch to list view'}" onclick="setExerciseView('${isList ? 'grid' : 'list'}')">
+            ${isReordering
+              ? `<button class="btn btn-primary" onclick="exitReorderMode()">Done</button>`
+              : `${group.isGuide ? '' : `<button class="btn btn-icon view-toggle-btn" title="${isList ? 'Switch to grid view' : 'Switch to list view'}" onclick="setExerciseView('${isList ? 'grid' : 'list'}')">
               ${isList
                 ? '<svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h6v6H4zM14 6h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>'
                 : '<svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>'}
@@ -6105,12 +6458,18 @@
             ${group.isGuide ? '' : `<button class="btn btn-icon" title="Add exercise to this workout" onclick="openExerciseModal(null, '${group.id}')">
               <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
             </button>`}
+            ${group.isGuide || exercises.length < 2 ? '' : `<button class="btn btn-icon" title="Reorder exercises" onclick="enterReorderMode('${group.id}')">
+              <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8h16M4 16h16M8 4l-4 4 4 4M16 12l4 4-4 4"/></svg>
+            </button>`}
+            ${group.isGuide ? '' : `<button class="btn btn-icon" title="Merge exercises into another workout" onclick="openMergeModal('${group.id}')">
+              <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 4v6c0 2 2 4 4 4h4c2 0 4 2 4 4v2M14 4l4 4-4 4"/></svg>
+            </button>`}
             <button class="btn btn-icon" title="Edit workout" onclick="openGroupModal('${group.id}')">
               <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
             </button>
             <button class="btn btn-icon danger" title="Delete workout" onclick="deleteGroup('${group.id}')">
               <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22M9 7V4a2 2 0 012-2h2a2 2 0 012 2v3"/></svg>
-            </button>
+            </button>`}
           </div>
         </div>
         ${bodyHtml}
@@ -6122,6 +6481,93 @@
     if (mode !== 'grid' && mode !== 'list') return;
     if (!state.settings) state.settings = {};
     state.settings.exerciseView = mode;
+    saveState();
+    render();
+  }
+
+  // ===== REORDER MODE =====
+  // Compact reorder-only list: just name + drag handle + ↑↓ arrows. Strips
+  // images and metadata so the user can quickly restructure a long workout.
+  // Includes alts (so they reorder with their main); guides have nothing to
+  // reorder (handled at the entry-button level).
+
+  function enterReorderMode(groupId) {
+    reorderModeGroupId = groupId;
+    render();
+  }
+
+  function exitReorderMode() {
+    reorderModeGroupId = null;
+    render();
+    showToast('Order saved');
+  }
+
+  // Render the compact reorder list. Each row: [≡ handle] [name] [↑] [↓]
+  function renderReorderList(group, exercises) {
+    if (exercises.length === 0) {
+      return '<div class="empty-state" style="padding: 1.5rem;"><p>No exercises to reorder.</p></div>';
+    }
+    const rows = exercises.map((ex, i) => {
+      const isFirst = i === 0;
+      const isLast = i === exercises.length - 1;
+      const altSfx = altSuffix(ex);
+      return `
+        <div class="reorder-row" data-exercise-id="${ex.id}">
+          <span class="reorder-handle" aria-hidden="true">≡</span>
+          <span class="reorder-name">
+            ${escapeHtml(displayName(ex.name))}
+            ${altSfx ? `<span class="reorder-alt">${escapeHtml(altSfx)}</span>` : ''}
+          </span>
+          <button class="reorder-arrow" onclick="moveExerciseToTop('${ex.id}')" ${isFirst ? 'disabled' : ''} aria-label="Move to top" title="Move to top">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 4h14M5 12l7-7 7 7M12 5v15"/></svg>
+          </button>
+          <button class="reorder-arrow" onclick="moveExerciseInGroup('${ex.id}', -1)" ${isFirst ? 'disabled' : ''} aria-label="Move up">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 15l7-7 7 7"/></svg>
+          </button>
+          <button class="reorder-arrow" onclick="moveExerciseInGroup('${ex.id}', 1)" ${isLast ? 'disabled' : ''} aria-label="Move down">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+        </div>`;
+    }).join('');
+    return `
+      <div class="reorder-banner">Use ↑↑ to send to top, ↑↓ to nudge — tap Done when finished.</div>
+      <div class="reorder-list" data-grid-group="${group.id}">${rows}</div>`;
+  }
+
+  // Move an exercise up (-1) or down (+1) within its group's order.
+  // Works on the displayed sequence so alts move with their main correctly.
+  function moveExerciseInGroup(exerciseId, delta) {
+    const ex = state.exercises.find(e => e.id === exerciseId);
+    if (!ex) return;
+    const siblings = sortExercisesGroupedByAlt(
+      state.exercises.filter(e => e.groupId === ex.groupId)
+    );
+    const idx = siblings.findIndex(e => e.id === exerciseId);
+    const target = idx + delta;
+    if (idx < 0 || target < 0 || target >= siblings.length) return;
+    // Swap positions in the displayed sequence, then renumber order.
+    const reordered = [...siblings];
+    [reordered[idx], reordered[target]] = [reordered[target], reordered[idx]];
+    reordered.forEach((e, i) => { e.order = i; });
+    saveState();
+    render();
+  }
+
+  // Send an exercise straight to the top of its group's displayed sequence.
+  // Mains land at position 0; alts land at the top of their main's alt block
+  // (because the sort key still groups them under their main).
+  function moveExerciseToTop(exerciseId) {
+    const ex = state.exercises.find(e => e.id === exerciseId);
+    if (!ex) return;
+    const siblings = sortExercisesGroupedByAlt(
+      state.exercises.filter(e => e.groupId === ex.groupId)
+    );
+    const idx = siblings.findIndex(e => e.id === exerciseId);
+    if (idx <= 0) return;
+    const reordered = [...siblings];
+    const [moving] = reordered.splice(idx, 1);
+    reordered.unshift(moving);
+    reordered.forEach((e, i) => { e.order = i; });
     saveState();
     render();
   }
@@ -6586,6 +7032,8 @@
       return;
     }
     editingProgramId = programId;
+    // Fresh modal session → clear any stale week clipboard from a prior open.
+    programWeekClipboard = null;
     const titleEl = document.getElementById('programModalTitle');
     const nameInput = document.getElementById('programName');
     const descInput = document.getElementById('programDesc');
@@ -6646,6 +7094,7 @@
     let html = '';
     for (let w = 0; w < weeks; w++) {
       let daysHtml = '';
+      let weekHasContent = false;
       for (let d = 0; d < days; d++) {
         const groupIds = editingSchedule[w]?.[d] || [];
         const chips = groupIds
@@ -6654,6 +7103,7 @@
           .map(g => `<span class="program-day-group-chip">${escapeHtml(displayName(g.name))}</span>`)
           .join('');
         const hasContent = groupIds.length > 0;
+        if (hasContent) weekHasContent = true;
         const dayLabel = days <= 7 ? dayLabels[d] : `Day ${d + 1}`;
         daysHtml += `
           <div class="program-day ${hasContent ? 'has-content' : 'rest'}" onclick="openDayPicker(${w}, ${d})">
@@ -6663,13 +7113,66 @@
             </div>
           </div>`;
       }
+      // Copy/Paste week controls — Copy enabled only when week has content,
+      // Paste enabled only when clipboard is non-empty AND not pasting onto self.
+      const canCopy = weekHasContent;
+      const canPaste = programWeekClipboard !== null && programWeekClipboard.fromWeek !== w;
+      const pasteTitle = programWeekClipboard !== null
+        ? `Paste from Week ${programWeekClipboard.fromWeek + 1}`
+        : 'Copy a week first';
       html += `
         <div class="program-week">
-          <div class="program-week-title">Week ${w + 1}</div>
+          <div class="program-week-header">
+            <div class="program-week-title">Week ${w + 1}</div>
+            <div class="program-week-actions">
+              <button type="button" class="program-week-btn" onclick="copyProgramWeek(${w})" ${canCopy ? '' : 'disabled'} title="Copy this week's schedule">Copy</button>
+              <button type="button" class="program-week-btn" onclick="pasteProgramWeek(${w})" ${canPaste ? '' : 'disabled'} title="${escapeAttr(pasteTitle)}">Paste</button>
+            </div>
+          </div>
           <div class="program-days">${daysHtml}</div>
         </div>`;
     }
     container.innerHTML = html;
+  }
+
+  // Module-level clipboard for the program-week copy/paste flow. Lives only
+  // for the duration of the modal session — closing the modal clears it.
+  let programWeekClipboard = null;
+
+  // Copy a week's day arrays into the clipboard. Deep-copy so subsequent edits
+  // to the source don't mutate the clipboard.
+  function copyProgramWeek(weekIdx) {
+    const week = editingSchedule[weekIdx];
+    if (!Array.isArray(week)) return;
+    const days = week.map(day => Array.isArray(day) ? [...day] : []);
+    if (!days.some(day => day.length > 0)) {
+      showToast('Nothing to copy in this week');
+      return;
+    }
+    programWeekClipboard = { fromWeek: weekIdx, days };
+    showToast(`Copied Week ${weekIdx + 1}`);
+    renderEditingSchedule();
+  }
+
+  // Paste the clipboard into the target week. Confirms when the target already
+  // has content so users don't lose work to a misclick.
+  function pasteProgramWeek(weekIdx) {
+    if (!programWeekClipboard) return;
+    if (programWeekClipboard.fromWeek === weekIdx) return; // can't paste onto itself
+    const targetWeek = editingSchedule[weekIdx];
+    const targetHasContent = Array.isArray(targetWeek) && targetWeek.some(day => Array.isArray(day) && day.length > 0);
+    if (targetHasContent) {
+      if (!confirm(`This will overwrite Week ${weekIdx + 1}'s schedule. Continue?`)) return;
+    }
+    // Trim or pad the clipboard's day count to match the current program shape.
+    const days = parseInt(document.getElementById('programDays').value, 10) || 1;
+    const pasted = [];
+    for (let d = 0; d < days; d++) {
+      pasted.push(Array.isArray(programWeekClipboard.days[d]) ? [...programWeekClipboard.days[d]] : []);
+    }
+    editingSchedule[weekIdx] = pasted;
+    showToast(`Pasted into Week ${weekIdx + 1}`);
+    renderEditingSchedule();
   }
 
   function openDayPicker(weekIdx, dayIdx) {
@@ -7317,8 +7820,12 @@
   let autosavePromptInFlight = false; // avoid stacking picker prompts
 
   // True when this browser supports the File System Access API directory picker.
+  // TEMPORARILY DISABLED — flip AUTOSAVE_ENABLED back to true to restore the
+  // feature. Existing handles in IndexedDB are preserved, so re-enabling will
+  // pick up where the user left off without re-prompting them for a folder.
+  const AUTOSAVE_ENABLED = false;
   function autosaveSupported() {
-    return typeof window.showDirectoryPicker === 'function';
+    return AUTOSAVE_ENABLED && typeof window.showDirectoryPicker === 'function';
   }
 
   // Open a single-store IDB for stashing the file handle. Resolves with the db.
@@ -7472,6 +7979,149 @@
       return;
     }
     await pickAutosaveFile();
+  }
+
+  // ===== REMINDERS / PWA =====
+  // Stand-alone IndexedDB store for reminder state, mirroring the schema in
+  // sw.js. Used so the service worker (which can't read localStorage) can
+  // decide whether to fire a periodicsync notification.
+  const REMINDER_DB = 'wc-reminder';
+  const REMINDER_STORE = 'kv';
+  const REMINDER_KEY = 'reminder';
+
+  function openReminderDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(REMINDER_DB, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(REMINDER_STORE);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function syncReminderToIDB() {
+    if (!('indexedDB' in window) || !state.settings?.reminder) return;
+    try {
+      const db = await openReminderDB();
+      const payload = {
+        enabled: !!state.settings.reminder.enabled,
+        time: state.settings.reminder.time || '18:00',
+        lastShown: state.settings.reminder.lastShown || null,
+        activeDates: (state.streak?.activeDates || []).slice(-30) // last 30 days is enough
+      };
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(REMINDER_STORE, 'readwrite');
+        tx.objectStore(REMINDER_STORE).put(payload, REMINDER_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch (e) { /* swallow — IDB sync is best-effort */ }
+  }
+
+  async function requestNotificationPermission() {
+    if (!('Notification' in window)) return false;
+    if (Notification.permission === 'granted') return true;
+    if (Notification.permission === 'denied') return false;
+    try {
+      const result = await Notification.requestPermission();
+      return result === 'granted';
+    } catch (e) { return false; }
+  }
+
+  // Best-effort: register a 24h periodic sync. Most browsers will silently
+  // reject (they don't support it), or grant but only fire when the OS allows.
+  async function registerPeriodicReminderSync() {
+    try {
+      const reg = await navigator.serviceWorker?.ready;
+      if (!reg || !reg.periodicSync) return;
+      const status = await navigator.permissions?.query({ name: 'periodic-background-sync' }).catch(() => null);
+      if (status && status.state !== 'granted') return;
+      await reg.periodicSync.register('workout-reminder', { minInterval: 24 * 60 * 60 * 1000 });
+    } catch (e) { /* swallow — best effort */ }
+  }
+
+  // Foreground reminder check — called on load and on visibility change.
+  // If reminder is enabled, it's past the user's set time, and they haven't
+  // logged today, fire an in-app banner + (if permitted) a system notification.
+  function checkReminderForeground() {
+    const r = state.settings?.reminder;
+    if (!r || !r.enabled) return;
+    const now = new Date();
+    const todayKey = localDateKey(now);
+    if (r.lastShown === todayKey) return; // already nudged today
+    // Has the user already logged a session today?
+    const loggedToday = (state.streak?.activeDates || []).includes(todayKey);
+    if (loggedToday) return;
+    // Past the configured time?
+    if (r.time) {
+      const [h, m] = r.time.split(':').map(Number);
+      const target = new Date(now);
+      target.setHours(h || 0, m || 0, 0, 0);
+      if (now < target) return;
+    }
+    fireReminderNudge();
+    state.settings.reminder.lastShown = todayKey;
+    saveState();
+    syncReminderToIDB();
+  }
+
+  function fireReminderNudge() {
+    showReminderBanner();
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        if (navigator.serviceWorker?.controller) {
+          // Prefer SW notifications — they get the click handler that focuses the app.
+          navigator.serviceWorker.ready.then(reg => {
+            reg.showNotification('Time to train 💪', {
+              body: "Open WorkoutCreator to log today's session and keep your streak.",
+              icon: 'icon.svg',
+              badge: 'icon.svg',
+              tag: 'workout-reminder'
+            });
+          });
+        } else {
+          new Notification('Time to train 💪', {
+            body: "Open WorkoutCreator to log today's session and keep your streak.",
+            icon: 'icon.svg'
+          });
+        }
+      } catch (e) { /* swallow */ }
+    }
+  }
+
+  function showReminderBanner() {
+    let banner = document.getElementById('reminderBanner');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'reminderBanner';
+      banner.className = 'reminder-banner';
+      document.body.appendChild(banner);
+    }
+    banner.innerHTML = `
+      <span>💪 Time to train — keep your streak alive.</span>
+      <button onclick="dismissReminderBanner()">Got it</button>`;
+    banner.classList.add('show');
+  }
+
+  function dismissReminderBanner() {
+    const banner = document.getElementById('reminderBanner');
+    if (banner) banner.classList.remove('show');
+  }
+
+  // PWA install — fired by the captured beforeinstallprompt event.
+  async function triggerInstallPrompt() {
+    if (!deferredInstallPrompt) {
+      // No native prompt available — fall back to a guidance toast.
+      const ua = navigator.userAgent;
+      if (/iPhone|iPad|iPod/.test(ua)) {
+        showToast('Tap Share, then "Add to Home Screen"');
+      } else {
+        showToast('Use your browser\'s "Install app" menu');
+      }
+      return;
+    }
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch (e) {}
+    deferredInstallPrompt = null;
   }
 
   // ===== BACKUP / RESTORE =====
@@ -7676,8 +8326,20 @@
     currentView = view;
     viewingProgramId = null;
     render();
-    // Scroll to top when switching views (better UX on mobile)
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    // iOS Safari sometimes "freezes" the previous view's composited layer
+    // when innerHTML swaps + a synchronous scroll happen on the same frame.
+    // Defer to the next frame so the new layout is laid out first, then
+    // touch the content node to nudge a fresh paint.
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      const content = document.getElementById('content');
+      if (content) {
+        // Reading offsetHeight forces a synchronous reflow — flushes any
+        // queued layout work before Safari composites the new frame.
+        // eslint-disable-next-line no-unused-expressions
+        content.offsetHeight;
+      }
+    });
   }
 
   // Wire all tabs (top + bottom) at once via data-view
@@ -7722,12 +8384,34 @@
   });
 
   // Settings save (the modal is opened from the drawer's "Settings" item)
-  document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+  document.getElementById('saveSettingsBtn').addEventListener('click', async () => {
     if (!state.settings) state.settings = {};
     state.settings.defaultWeightUnit = document.getElementById('settingsWeightUnit').value;
     const goalRaw = document.getElementById('settingsStreakGoal').value.trim();
     const goal = goalRaw ? Math.max(1, Math.min(365, parseInt(goalRaw, 10) || 0)) : 0;
     state.settings.streakGoal = goal || null; // null = no goal
+
+    // Reminder settings — when enabling, gate on notification permission.
+    const wantEnabled = document.getElementById('settingsReminderEnabled').checked;
+    const time = document.getElementById('settingsReminderTime').value || '18:00';
+    if (!state.settings.reminder) state.settings.reminder = { enabled: false, time, lastShown: null };
+    state.settings.reminder.time = time;
+    if (wantEnabled && !state.settings.reminder.enabled) {
+      const granted = await requestNotificationPermission();
+      if (!granted) {
+        showToast('Reminders need notification permission');
+        document.getElementById('settingsReminderEnabled').checked = false;
+        state.settings.reminder.enabled = false;
+      } else {
+        state.settings.reminder.enabled = true;
+        // Try to register periodic background sync as a best-effort wake-up.
+        registerPeriodicReminderSync();
+      }
+    } else {
+      state.settings.reminder.enabled = wantEnabled;
+    }
+    syncReminderToIDB();
+
     saveState();
     closeModal('settingsModal');
     showToast('Settings saved');
@@ -7795,13 +8479,37 @@
     closeDrawer();
     openEarningsModal();
   });
+  document.getElementById('drawerInstallBtn').addEventListener('click', () => {
+    closeDrawer();
+    triggerInstallPrompt();
+  });
   document.getElementById('drawerSettingsBtn').addEventListener('click', () => {
     closeDrawer();
     document.getElementById('settingsWeightUnit').value = state.settings?.defaultWeightUnit || 'kg';
     document.getElementById('settingsStreakGoal').value = state.settings?.streakGoal || '';
+    document.getElementById('settingsReminderEnabled').checked = !!state.settings?.reminder?.enabled;
+    document.getElementById('settingsReminderTime').value = state.settings?.reminder?.time || '18:00';
+    updateReminderHint();
     setTheme(getCurrentTheme());
     document.getElementById('settingsModal').classList.add('active');
   });
+  // Show a friendly hint about notification permission state under the toggle.
+  document.getElementById('settingsReminderEnabled').addEventListener('change', updateReminderHint);
+  function updateReminderHint() {
+    const hint = document.getElementById('settingsReminderHint');
+    if (!('Notification' in window)) {
+      hint.textContent = 'This browser doesn\'t support notifications.';
+      return;
+    }
+    const perm = Notification.permission;
+    if (perm === 'denied') {
+      hint.textContent = 'Notifications are blocked. Enable them for this site in your browser settings.';
+    } else if (perm === 'granted') {
+      hint.textContent = 'Notifications are enabled.';
+    } else {
+      hint.textContent = 'You\'ll be asked to allow notifications when you save.';
+    }
+  }
   document.getElementById('importFile').addEventListener('change', e => {
     closeDrawer();
     const file = e.target.files[0];
@@ -7848,6 +8556,29 @@
     }
   });
 
+  // Paste from clipboard → fill the URL field and immediately add it.
+  // Saves the long-press-to-paste-then-tap-Add dance on mobile.
+  document.getElementById('pasteUrlBtn').addEventListener('click', async () => {
+    const input = document.getElementById('exImageUrl');
+    let text = '';
+    try {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        text = (await navigator.clipboard.readText()) || '';
+      }
+    } catch (e) {
+      // Permission denied or unsupported — fall through to the focus-and-prompt fallback below.
+    }
+    text = text.trim();
+    if (!text) {
+      // Fallback: focus the input so the OS shows the paste affordance.
+      input.focus();
+      showToast('Long-press the field and pick Paste');
+      return;
+    }
+    input.value = text;
+    addImageByUrl();
+  });
+
   // Tag input: Enter or comma commits the tag
   const tagInputEl = document.getElementById('exTagInput');
   tagInputEl.addEventListener('keydown', e => {
@@ -7878,6 +8609,19 @@
   });
   document.getElementById('groupIsTemplate').addEventListener('change', updateGroupTemplateUI);
   document.getElementById('groupIsGuide').addEventListener('change', updateGroupTemplateUI);
+  document.getElementById('mergeExecuteBtn').addEventListener('click', executeMerge);
+  // Mode tabs (Move / Copy)
+  document.querySelectorAll('.merge-mode-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      mergeMode = tab.dataset.mergeMode;
+      document.querySelectorAll('.merge-mode-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.mergeMode === mergeMode);
+      });
+      updateMergeModeUI();
+    });
+  });
+  // Target change → reveal/hide the "new workout" name field.
+  document.getElementById('mergeTarget').addEventListener('change', updateMergeModeUI);
   // When the user picks a different group from the exercise modal, re-apply template UI
   // and refresh the alt-main dropdown (which is scoped to the selected workout).
   document.getElementById('exGroup').addEventListener('change', () => {
@@ -9716,6 +10460,238 @@
     `;
   }
 
+  // ===== MERGE MODAL =====
+  // The id of the workout currently being merged FROM. Stored as module state
+  // because the modal is async (user picks target + checks boxes before commit).
+  let mergeSourceId = null;
+  // Current mode of the merge dialog — 'move' (default) or 'copy'.
+  let mergeMode = 'move';
+  // Sentinel target value that means "create a new workout to receive these".
+  const MERGE_NEW_WORKOUT_VALUE = '__new__';
+
+  function openMergeModal(sourceId) {
+    const source = state.groups.find(g => g.id === sourceId);
+    if (!source) return;
+    if (source.isGuide) {
+      showToast('Guide workouts have nothing to merge');
+      return;
+    }
+    const sourceExercises = state.exercises
+      .filter(e => e.groupId === sourceId)
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+    if (sourceExercises.length === 0) {
+      showToast('This workout has no exercises to merge');
+      return;
+    }
+    mergeSourceId = sourceId;
+    mergeMode = 'move';
+    document.getElementById('mergeModalTitle').textContent = `Merge "${displayName(source.name)}"`;
+    // Target dropdown: every other non-guide workout, plus the "+ New workout"
+    // option so the user can copy/move into a fresh empty workout.
+    const otherWorkouts = state.groups.filter(g => g.id !== sourceId && !g.isGuide);
+    const targetSel = document.getElementById('mergeTarget');
+    targetSel.innerHTML = [
+      ...otherWorkouts.map(g => `<option value="${g.id}">${escapeHtml(displayName(g.name))}</option>`),
+      `<option value="${MERGE_NEW_WORKOUT_VALUE}">+ New workout…</option>`
+    ].join('');
+    document.getElementById('mergeNewName').value = '';
+    document.getElementById('mergeNewNameWrap').style.display = 'none';
+    document.getElementById('mergeNewNameError').classList.remove('active');
+    document.getElementById('mergeDeleteSource').checked = false;
+    document.getElementById('mergeTargetError').classList.remove('active');
+    document.getElementById('mergeExercisesError').classList.remove('active');
+    // Reset mode tabs to Move
+    document.querySelectorAll('.merge-mode-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.mergeMode === 'move');
+    });
+    renderMergeExerciseList();
+    updateMergeModeUI();
+    document.getElementById('mergeModal').classList.add('active');
+  }
+
+  // Reflect the current mergeMode + target selection in the surrounding UI:
+  // labels, button text, and visibility of the new-workout name field.
+  function updateMergeModeUI() {
+    const isCopy = mergeMode === 'copy';
+    const targetVal = document.getElementById('mergeTarget').value;
+    const isNewTarget = targetVal === MERGE_NEW_WORKOUT_VALUE;
+
+    document.getElementById('mergeTargetLabel').textContent = isCopy ? 'Copy into' : 'Move into';
+    document.getElementById('mergeExercisesLabel').textContent = isCopy ? 'Exercises to copy' : 'Exercises to move';
+    document.getElementById('mergeExercisesError').textContent = isCopy ? 'Pick at least one exercise to copy.' : 'Pick at least one exercise to move.';
+    document.getElementById('mergeExecuteBtn').textContent = isCopy ? 'Copy exercises' : 'Move exercises';
+    document.getElementById('mergeNewNameWrap').style.display = isNewTarget ? '' : 'none';
+
+    // Source-deletion toggle is meaningless when copying (originals stay by
+    // definition) and when targeting a new empty workout (nothing to overwrite
+    // here applies, but the flag still affects whether SOURCE survives — keep
+    // it in Move mode regardless of target).
+    const deleteWrap = document.getElementById('mergeDeleteSourceWrap');
+    if (isCopy) {
+      deleteWrap.style.display = 'none';
+      document.getElementById('mergeDeleteSource').checked = false;
+    } else {
+      deleteWrap.style.display = '';
+      document.getElementById('mergeDeleteSourceTitle').textContent = 'Delete this workout after moving';
+      document.getElementById('mergeDeleteSourceSub').textContent = isNewTarget
+        ? 'Off keeps the source workout with whatever exercises you didn\'t move.'
+        : 'Off keeps the source workout with whatever exercises you didn\'t move.';
+    }
+  }
+
+  // Renders the checklist of source exercises. Each row toggles its checkbox
+  // when clicked anywhere in the row.
+  function renderMergeExerciseList() {
+    const container = document.getElementById('mergeExerciseList');
+    if (!mergeSourceId) { container.innerHTML = ''; return; }
+    const exercises = state.exercises
+      .filter(e => e.groupId === mergeSourceId)
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+    if (exercises.length === 0) {
+      container.innerHTML = '<div class="merge-empty">No exercises left in this workout.</div>';
+      return;
+    }
+    container.innerHTML = exercises.map(ex => {
+      const meta = [];
+      if (ex.isAlt && ex.altTag) meta.push(`alt — ${ex.altTag}`);
+      if (ex.duration) meta.push(formatSecondsAsTime(ex.duration));
+      if (ex.sets || ex.repsMin) meta.push(`${ex.sets || 1} × ${ex.repsMin || '?'}`);
+      const metaText = meta.join(' · ');
+      return `
+        <label class="merge-exercise-row">
+          <input type="checkbox" data-merge-ex="${ex.id}" checked>
+          <div>
+            <div class="merge-exercise-name">${escapeHtml(displayName(ex.name))}</div>
+            ${metaText ? `<div class="merge-exercise-meta">${escapeHtml(metaText)}</div>` : ''}
+          </div>
+        </label>`;
+    }).join('');
+  }
+
+  // Clone an exercise's saved fields into a fresh exercise belonging to the
+  // target group. Returns the newly-created exercise object (already pushed
+  // into state.exercises). Used by the Copy mode of the merge dialog.
+  function cloneExerciseInto(sourceEx, targetGroupId, order) {
+    const fresh = {
+      ...sourceEx,
+      id: uid(),
+      groupId: targetGroupId,
+      order,
+      createdAt: Date.now()
+    };
+    // Deep-copy nested arrays so edits to one copy don't bleed into the other.
+    if (Array.isArray(sourceEx.images)) fresh.images = [...sourceEx.images];
+    if (Array.isArray(sourceEx.tags)) fresh.tags = [...sourceEx.tags];
+    state.exercises.push(fresh);
+    return fresh;
+  }
+
+  // Execute the merge. Branches on mergeMode ('move' or 'copy') and supports
+  // an existing workout target or a freshly-created "+ New workout" target.
+  function executeMerge() {
+    if (!mergeSourceId) return;
+    let targetId = document.getElementById('mergeTarget').value;
+    const deleteSource = document.getElementById('mergeDeleteSource').checked && mergeMode === 'move';
+    const targetErr = document.getElementById('mergeTargetError');
+    const exErr = document.getElementById('mergeExercisesError');
+    const newNameErr = document.getElementById('mergeNewNameError');
+    targetErr.classList.remove('active');
+    exErr.classList.remove('active');
+    newNameErr.classList.remove('active');
+
+    // Validate target. "+ New workout" needs a name.
+    let createdNewWorkout = false;
+    if (!targetId) {
+      targetErr.classList.add('active');
+      return;
+    }
+    if (targetId === mergeSourceId) {
+      targetErr.classList.add('active');
+      return;
+    }
+    if (targetId === MERGE_NEW_WORKOUT_VALUE) {
+      const newName = document.getElementById('mergeNewName').value.trim();
+      if (!newName) {
+        newNameErr.classList.add('active');
+        return;
+      }
+      const newGroup = { id: uid(), name: newName, link: '', isTemplate: false, isGuide: false, description: '' };
+      state.groups.push(newGroup);
+      targetId = newGroup.id;
+      createdNewWorkout = true;
+    }
+
+    const checked = Array.from(document.querySelectorAll('#mergeExerciseList input[type="checkbox"]:checked'))
+      .map(cb => cb.dataset.mergeEx);
+    if (checked.length === 0) {
+      exErr.classList.add('active');
+      // If we just created a new workout but bailed, roll it back to avoid
+      // littering empty workouts on validation failures.
+      if (createdNewWorkout) state.groups = state.groups.filter(g => g.id !== targetId);
+      return;
+    }
+
+    const source = state.groups.find(g => g.id === mergeSourceId);
+    const target = state.groups.find(g => g.id === targetId);
+    if (!source || !target) return;
+
+    // Append at end of target's order. Preserve relative order of source items.
+    const targetMaxOrder = state.exercises
+      .filter(e => e.groupId === targetId)
+      .reduce((m, e) => Math.max(m, e.order || 0), -1);
+    const sourceExercises = state.exercises
+      .filter(e => checked.includes(e.id))
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
+
+    let count = 0;
+    if (mergeMode === 'copy') {
+      sourceExercises.forEach((ex, i) => {
+        cloneExerciseInto(ex, targetId, targetMaxOrder + 1 + i);
+        count++;
+      });
+    } else {
+      // Move: just re-parent in place.
+      sourceExercises.forEach((ex, i) => {
+        ex.groupId = targetId;
+        ex.order = targetMaxOrder + 1 + i;
+      });
+      count = sourceExercises.length;
+    }
+
+    const verb = mergeMode === 'copy' ? 'Copied' : 'Moved';
+    let toastMsg = `${verb} ${count} exercise${count === 1 ? '' : 's'} into ${displayName(target.name)}`;
+
+    if (deleteSource) {
+      // Move-mode only: drop any exercises still attached to the source plus
+      // the source workout itself, and clean program references.
+      const remainingInSource = state.exercises.filter(e => e.groupId === mergeSourceId);
+      state.exercises = state.exercises.filter(e => e.groupId !== mergeSourceId);
+      state.programs.forEach(p => {
+        if (!Array.isArray(p.schedule)) return;
+        p.schedule = p.schedule.map(week =>
+          Array.isArray(week) ? week.map(day =>
+            Array.isArray(day) ? day.filter(id => id !== mergeSourceId) : []
+          ) : []);
+      });
+      state.groups = state.groups.filter(g => g.id !== mergeSourceId);
+      if (selectedGroupId === mergeSourceId) selectedGroupId = targetId;
+      if (remainingInSource.length > 0) {
+        toastMsg += ` (deleted source + ${remainingInSource.length} unmoved)`;
+      } else {
+        toastMsg += ' (source deleted)';
+      }
+    } else {
+      // Source kept — focus the target so the user sees the result.
+      selectedGroupId = targetId;
+    }
+
+    saveState();
+    closeModal('mergeModal');
+    mergeSourceId = null;
+    render();
+    showToast(toastMsg);
+  }
+
   // ===== GUIDE TRACKER =====
   // Simple "video + description + Mark complete" view for workouts that don't
   // use per-exercise tracking. Counts toward the streak/activity log.
@@ -10735,6 +11711,15 @@
   window.toggleEarningsHelp = toggleEarningsHelp;
   window.openGuideTracker = openGuideTracker;
   window.markGuideComplete = markGuideComplete;
+  window.openMergeModal = openMergeModal;
+  window.dismissReminderBanner = dismissReminderBanner;
+  window.triggerInstallPrompt = triggerInstallPrompt;
+  window.enterReorderMode = enterReorderMode;
+  window.exitReorderMode = exitReorderMode;
+  window.moveExerciseInGroup = moveExerciseInGroup;
+  window.moveExerciseToTop = moveExerciseToTop;
+  window.copyProgramWeek = copyProgramWeek;
+  window.pasteProgramWeek = pasteProgramWeek;
 
   // On every app load, evaluate the streak so missed days since last visit
   // get processed (freezes consumed, streak reset if needed, etc.).
@@ -10755,6 +11740,38 @@
     // saveState() can write without re-prompting (just re-checking permission).
     idbGetHandle().then(h => { if (h) autosaveHandle = h; });
   }
+
+  // ===== PWA: register service worker, set up install prompt, run reminder check =====
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(err => console.warn('SW registration failed:', err));
+    });
+  }
+
+  // Capture the install prompt event so we can show our own "Install app" button.
+  let deferredInstallPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById('drawerInstallBtn');
+    if (btn) btn.style.display = '';
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    const btn = document.getElementById('drawerInstallBtn');
+    if (btn) btn.style.display = 'none';
+    showToast('App installed — find it on your home screen');
+  });
+
+  // Foreground reminder check — runs on load and whenever the page becomes visible.
+  checkReminderForeground();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkReminderForeground();
+  });
+
+  // Mirror reminder + activeDates state into IndexedDB so the service worker
+  // (which can't see localStorage) has what it needs for periodicsync nudges.
+  syncReminderToIDB();
 </script>
 </body>
 </html>
