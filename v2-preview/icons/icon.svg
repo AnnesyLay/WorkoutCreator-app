@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- WorkoutCreator's icon: the redesign's dumbbell in its accent on its night
-       background. Full bleed, the mark inside the middle 60%, so a round or
-       squircle mask (maskable icons) never cuts it. -->
-  <rect width="512" height="512" fill="#0B0B0C"/>
-  <g transform="translate(256 256) scale(10.5) translate(-12 -12)" fill="none" stroke="#E8CF52" stroke-width="2.4" stroke-linecap="round">
-    <path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>
-  </g>
-</svg>
